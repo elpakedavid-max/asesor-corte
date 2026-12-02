@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asesor de corte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: salón cuidado, cercano y seguro; habla al peluquero y al cliente a la vez.
+   IDEA: el espejo del tocador con la ficha de estilo al lado.
+   PICTURE: la foto del cliente en un marco de espejo con los puntos y líneas de medida encima.
+   COLOUR and TYPE: blanco, ciruela profundo del espejo, rosa intenso como acento; DM Serif Display + Manrope.
+   LAYOUT: espejo a la izquierda, preferencias y recomendaciones a la derecha; apilado en móvil. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141014);--ink:light-dark(#1b141b,#f3ecf1);--mute:light-dark(#6b5c68,#b5a6b1);--plum:light-dark(#3a1d38,#2a1529);--rose:light-dark(#c8235f,#ff5c93);--soft:light-dark(#f7eef3,#211a21);--line:light-dark(#e8dce4,#3a2e38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.5vw,48px)}h2{font-size:26px;margin-bottom:12px}h3{font-size:20px}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:0 auto}
+.top p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.note{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mirror{background:var(--plum);border-radius:220px 220px 22px 22px;padding:clamp(14px,2.5vw,26px);box-shadow:0 18px 40px -20px #3a1d3899;position:sticky;top:12px}
+@media(max-width:860px){.mirror{position:static}}
+.glass{border-radius:200px 200px 12px 12px;overflow:hidden;background:#1a0e19;aspect-ratio:4/5;display:grid;place-items:center}
+#mir{width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
+.step{color:#fff;margin:14px 4px 10px;font-weight:600;min-height:3em}
+.step b{color:#ff8db5}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:600 15px Manrope,sans-serif;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.pri{background:var(--rose);color:#fff}
+.ghost{background:transparent;color:#fff;border-color:#ffffff55}
+.out{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible,.btn:focus-within,select:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.card{background:var(--soft);border-radius:18px;padding:18px}
+.prefs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:420px){.prefs{grid-template-columns:minmax(0,1fr)}}
+label.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+input#code,select{font:16px Manrope,sans-serif;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.shape{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:18px 0}
+.shape svg{width:84px;height:104px}
+.shape .name{font-family:"DM Serif Display",serif;font-size:40px;line-height:1;color:var(--rose)}
+.shape p{margin:6px 0 0}
+.meas{display:grid;gap:8px;margin-top:6px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--rose);border-radius:9px}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.recs{display:grid;gap:12px;margin-top:14px}
+.rec{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg)}
+.rec.fav{border-color:var(--rose)}
+.rec svg{width:64px;height:64px}
+.rec .meta{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.rec p{margin:0 0 8px;font-size:15px}
+.fit{font-size:12px;font-weight:800;color:var(--rose);white-space:nowrap}
+.rh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.empty{color:var(--mute);padding:24px 0}
+.try{margin-top:26px}
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ba figure{margin:0;border-radius:16px;overflow:hidden;background:var(--plum);position:relative;aspect-ratio:4/5}
+.ba img{width:100%;height:100%;object-fit:cover;display:block}
+.ba figcaption{position:absolute;left:8px;bottom:8px;background:#000a;color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wait{display:grid;place-items:center;height:100%;color:#fff;text-align:center;padding:16px;font-size:14px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}
+.thumbs button{padding:0;width:64px;height:80px;flex:none;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:var(--plum)}
+.thumbs button[aria-pressed=true]{border-color:var(--rose)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.err{color:var(--rose);font-weight:600;font-size:14px;margin:8px 0 0}
+.sum{width:100%;min-height:140px;margin-top:10px;font:14px/1.5 Manrope,sans-serif;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;display:none}
+@media (prefers-reduced-motion:no-preference){.pt{transition:r .15s}.rec{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Asesor de corte</h1>
+      <p>Haz una foto de frente, marca la cara y el asesor recomienda los cortes que mejor le van al cliente.</p>
+    </div>
+    <span class="note">Prototipo · la foto no sale de este dispositivo</span>
+  </div>
+</header>
+
+<main class="band" style="padding-top:0">
+  <div class="grid">
+    <section class="mirror" aria-label="Espejo">
+      <div class="glass"><svg id="mir" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Foto con puntos de medida"></svg></div>
+      <div class="step" id="step" aria-live="polite"></div>
+      <div class="btns">
+        <label class="btn pri">Hacer foto<input id="cam" type="file" accept="image/*" capture="user"></label>
+        <label class="btn ghost">Subir foto<input id="up" type="file" accept="image/*"></label>
+        <button class="ghost" id="undo" type="button">Deshacer punto</button>
+        <button class="ghost" id="reset" type="button">Volver a marcar</button>
+        <button class="ghost" id="demo" type="button">Ejemplo</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>Preferencias del cliente</h2>
+        <div class="prefs">
+          <label class="f">Estilo<select id="sex"><option value="m">Mujer</option><option value="h">Hombre</option><option value="u">Todos</option></select></label>
+          <label class="f">Tipo de pelo<select id="hair"><option value="liso">Liso</option><option value="ondulado">Ondulado</option><option value="rizado">Rizado</option></select></label>
+          <label class="f">Largo deseado<select id="len"><option value="">Me da igual</option><option value="corto">Corto</option><option value="medio">Medio</option><option value="largo">Largo</option></select></label>
+          <label class="f">Mantenimiento<select id="maint"><option value="1">Poco, lavar y listo</option><option value="2" selected>Normal</option><option value="3">Me gusta peinarme</option></select></label>
+          <label class="f">Color en la prueba virtual<select id="color"><option value="natural">Su color actual</option><option value="castano">Castaño</option><option value="rubio">Rubio miel</option><option value="platino">Rubio platino</option><option value="cobrizo">Cobrizo</option><option value="negro">Negro</option><option value="mechas">Mechas balayage</option></select></label>
+          <label class="f">Código del salón<input id="code" type="password" autocomplete="off" placeholder="Para la prueba virtual"></label>
+        </div>
+      </div>
+
+      <div id="result"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+// Dirección de la función de Supabase que genera la prueba virtual. Ejemplo:
+// const API_URL='https://xxxxxxxx.supabase.co/functions/v1/probar-corte';
+const API_URL='https://jqxpxlraxlthxhzwirxg.supabase.co/functions/v1/probar-corte';
+const NAMES=['el nacimiento del pelo (centro de la frente)','la punta de la barbilla','el lado izquierdo de la frente (sien)','el lado derecho de la frente (sien)','el pómulo izquierdo (parte más ancha)','el pómulo derecho','el ángulo izquierdo de la mandíbula','el ángulo derecho de la mandíbula'];
+const SHAPES={
+ ovalada:{p:[1.45,.85,.75],t:'Proporciones equilibradas: le favorecen casi todos los cortes.',w:'Con cara ovalada este corte mantiene el equilibrio natural.'},
+ redonda:{p:[1.2,.85,.82],t:'Cara tan ancha como larga. Conviene dar altura y líneas verticales, sin volumen a los lados.',w:'Alarga visualmente la cara redonda.'},
+ cuadrada:{p:[1.25,.93,.93],t:'Frente y mandíbula marcadas y del mismo ancho. Conviene suavizar con capas y ondas.',w:'Suaviza los ángulos de la mandíbula.'},
+ 'corazón':{p:[1.38,.95,.66],t:'Frente ancha y barbilla fina. Conviene dar volumen a la altura del mentón.',w:'Equilibra la frente ancha con la barbilla fina.'},
+ alargada:{p:[1.7,.85,.8],t:'Cara más larga que ancha. Conviene volumen a los lados y flequillo, sin altura arriba.',w:'Acorta visualmente la cara alargada.'},
+ diamante:{p:[1.42,.74,.7],t:'Pómulos protagonistas, frente y barbilla estrechas. Conviene dar anchura arriba y abajo.',w:'Rellena frente y barbilla para equilibrar los pómulos.'}
+};
+const ALL=['liso','ondulado','rizado'];
+const CUTS=[
+ {n:'Bob a la mandíbula',s:'m',l:'corto',ic:'c',g:['ovalada','corazón','alargada','diamante'],a:['cuadrada','redonda'],h:['liso','ondulado'],m:2,d:'Línea limpia a la altura del mentón que añade anchura abajo.'},
+ {n:'Lob (bob largo)',s:'m',l:'medio',ic:'m',g:['ovalada','redonda','cuadrada','corazón','diamante'],a:[],h:ALL,m:2,d:'Roza los hombros; versátil, se puede llevar liso u ondulado.'},
+ {n:'Pixie con volumen arriba',s:'m',l:'corto',ic:'cv',g:['ovalada','corazón','diamante','redonda'],a:['alargada','cuadrada'],h:['liso','ondulado'],m:3,d:'Corto con altura en la coronilla y nuca despejada.'},
+ {n:'Capas largas desfiladas',s:'m',l:'largo',ic:'l',g:['cuadrada','redonda','ovalada','diamante'],a:[],h:ALL,m:1,d:'Capas que empiezan bajo el mentón y dan movimiento.'},
+ {n:'Melena con flequillo cortina',s:'m',l:'medio',ic:'mf',g:['alargada','corazón','cuadrada','ovalada','diamante'],a:[],h:ALL,m:2,d:'Flequillo abierto en el centro que enmarca pómulos y ojos.'},
+ {n:'Shag moderno',s:'m',l:'medio',ic:'mf',g:['ovalada','cuadrada','corazón','alargada'],a:['redonda'],h:['ondulado','rizado'],m:1,d:'Muchas capas y textura desenfadada; luce mejor sin plancha.'},
+ {n:'Bob asimétrico',s:'m',l:'corto',ic:'c',g:['redonda','cuadrada','ovalada'],a:['alargada'],h:['liso'],m:2,d:'Un lado más largo que el otro; la diagonal estiliza.'},
+ {n:'Largo con ondas desde el mentón',s:'m',l:'largo',ic:'l',g:['corazón','diamante','alargada','ovalada'],a:[],h:ALL,m:2,d:'Volumen concentrado en la parte baja de la cara.'},
+ {n:'Melena con flequillo recto',s:'m',l:'medio',ic:'mf',g:['alargada','ovalada'],a:['redonda','cuadrada'],h:['liso'],m:3,d:'Flequillo tupido a la ceja que acorta la frente.'},
+ {n:'Rizos definidos en capas',s:'u',l:'medio',ic:'m',g:['ovalada','redonda','cuadrada','corazón','alargada','diamante'],a:[],h:['rizado'],m:2,d:'Corte en seco rizo a rizo para dar forma redondeada sin triángulo.'},
+ {n:'Melena larga recta sin capas',s:'m',l:'largo',ic:'l',g:['ovalada','redonda'],a:['alargada'],h:['liso'],m:1,d:'Una sola línea, aspecto pulido y fácil de mantener.'},
+ {n:'Pixie largo con flequillo lateral',s:'m',l:'corto',ic:'cf',g:['corazón','cuadrada','ovalada','alargada'],a:[],h:['liso','ondulado'],m:2,d:'Flequillo barrido a un lado que rompe la simetría.'},
+ {n:'Degradado con tupé',s:'h',l:'corto',ic:'cv',g:['redonda','cuadrada','ovalada','diamante'],a:['alargada'],h:['liso','ondulado'],m:3,d:'Laterales degradados y volumen arriba peinado hacia atrás.'},
+ {n:'Crop texturizado con flequillo',s:'h',l:'corto',ic:'cf',g:['alargada','ovalada','corazón','diamante'],a:[],h:ALL,m:2,d:'Arriba corto con textura y flequillo hacia delante.'},
+ {n:'Pompadour',s:'h',l:'corto',ic:'cv',g:['redonda','ovalada','cuadrada'],a:['alargada','diamante'],h:['liso','ondulado'],m:3,d:'Mucho volumen delante; necesita secador y producto.'},
+ {n:'Rapado (buzz cut)',s:'h',l:'corto',ic:'c0',g:['ovalada','cuadrada'],a:['redonda','alargada','corazón'],h:ALL,m:1,d:'Todo a máquina; cero peinado, repaso cada 2-3 semanas.'},
+ {n:'Raya al lado clásica',s:'h',l:'corto',ic:'c',g:['ovalada','cuadrada','redonda','corazón','diamante'],a:[],h:['liso','ondulado'],m:2,d:'Corte de tijera con raya marcada; formal y atemporal.'},
+ {n:'Medio texturizado hacia atrás',s:'h',l:'medio',ic:'m',g:['ovalada','cuadrada','diamante','corazón'],a:['redonda'],h:['liso','ondulado'],m:2,d:'Largo por detrás de las orejas, peinado con los dedos.'},
+ {n:'Rizos arriba con degradado bajo',s:'h',l:'corto',ic:'cv',g:['ovalada','redonda','cuadrada','corazón'],a:[],h:['rizado','ondulado'],m:2,d:'Deja el rizo natural arriba y limpia los laterales.'},
+ {n:'Melena masculina',s:'h',l:'largo',ic:'l',g:['ovalada','cuadrada','diamante','corazón'],a:['redonda'],h:ALL,m:1,d:'Pelo largo a la altura de los hombros, con capas suaves.'},
+ {n:'Taper con flequillo desordenado',s:'h',l:'corto',ic:'cf',g:['alargada','ovalada','corazón','diamante'],a:[],h:ALL,m:2,d:'Flequillo con textura que acorta la frente.'},
+ {n:'Ivy League',s:'h',l:'corto',ic:'c',g:['ovalada','cuadrada','redonda','diamante'],a:[],h:['liso','ondulado'],m:1,d:'Corto y ordenado, un poco más largo delante para la raya.'}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mir=$('mir');
+let img=null,pts=[],drag=-1,favs=new Set(),isDemo=false,autoMsg='';
+let tries=[],sel=-1,busy='',tryErr='';
+try{$('code').value=localStorage.getItem('salonCode')||''}catch(_){}
+$('code').addEventListener('change',()=>{try{localStorage.setItem('salonCode',$('code').value.trim())}catch(_){}});
+
+function hairIcon(k){
+ const head='<ellipse cx="32" cy="36" rx="13" ry="16" fill="var(--soft)" stroke="var(--mute)" stroke-width="1.5"/><path d="M22 58q10 6 20 0" stroke="var(--mute)" stroke-width="1.5" fill="none"/>';
+ const hair={
+  c0:'<path d="M19 33q0-15 13-15t13 15q-3-8-13-8t-13 8z"/>',
+  c:'<path d="M18 38q-2-21 14-21t14 21q-2-12-14-13-12 1-14 13z"/>',
+  cv:'<path d="M18 36q-1-24 16-24 13 0 12 24-2-11-14-11-12 0-14 11z"/>',
+  cf:'<path d="M18 38q-2-21 14-21t14 21q-1-9-6-12-8 7-22 6z"/>',
+  m:'<path d="M17 52q-6-36 15-36t15 36l-4 1q0-28-11-27-11-1-11 27z"/>',
+  mf:'<path d="M17 52q-6-36 15-36t15 36l-4 1q1-20-3-26-10 6-21 2-4 6-3 24z"/>',
+  l:'<path d="M15 62q-8-46 17-46t17 46h-5q2-34-12-36-14 2-12 36z"/>'
+ }[k]||'';
+ return '<svg viewBox="0 0 64 64" aria-hidden="true">'+head+'<g fill="var(--rose)" opacity=".9">'+hair+'</g></svg>';
+}
+function shapeIcon(s){
+ const d={ovalada:'M42 8C60 8 68 30 66 52 63 80 52 96 42 96S21 80 18 52C16 30 24 8 42 8z',redonda:'M42 14C64 14 72 36 72 54 72 80 58 94 42 94S12 80 12 54C12 36 20 14 42 14z',cuadrada:'M16 14H68Q70 14 70 18V72Q68 92 42 94 16 92 14 72V18Q14 14 16 14z',
+ 'corazón':'M14 18Q42 4 70 18 72 44 58 74 50 92 42 96 34 92 26 74 12 44 14 18z',alargada:'M42 4C60 4 64 24 64 50 64 82 54 100 42 100S20 82 20 50C20 24 24 4 42 4z',diamante:'M42 6Q54 8 62 32 72 50 62 70 52 94 42 98 32 94 22 70 12 50 22 32 30 8 42 6z'}[s];
+ return '<svg viewBox="0 0 84 104" aria-hidden="true"><path d="'+d+'" fill="var(--soft)" stroke="var(--rose)" stroke-width="3"/></svg>';
+}
+
+function draw(){
+ if(!img){mir.setAttribute('viewBox','0 0 400 500');mir.innerHTML='<rect width="400" height="500" fill="#1a0e19"/><ellipse cx="200" cy="230" rx="95" ry="125" fill="none" stroke="#ffffff55" stroke-width="3" stroke-dasharray="10 10"/><text x="200" y="420" fill="#ffffffaa" font-family="Manrope" font-size="20" text-anchor="middle">Cara de frente, pelo recogido</text>';$('step').innerHTML='Haz una foto de frente o pulsa <b>Ejemplo</b> para ver cómo funciona.';return}
+ const r=img.w/70,sw=img.w/220;
+ const L=(a,b,c)=>pts[a]&&pts[b]?'<line x1="'+pts[a].x+'" y1="'+pts[a].y+'" x2="'+pts[b].x+'" y2="'+pts[b].y+'" stroke="'+c+'" stroke-width="'+sw+'" stroke-dasharray="'+sw*3+' '+sw*2+'"/>':'';
+ mir.setAttribute('viewBox','0 0 '+img.w+' '+img.h);
+ mir.innerHTML='<image href="'+img.url+'" width="'+img.w+'" height="'+img.h+'"/>'+L(0,1,'#ffd166')+L(2,3,'#ff8db5')+L(4,5,'#ffffff')+L(6,7,'#8de0ff')+
+  pts.map((p,i)=>'<circle class="pt" data-i="'+i+'" cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="#ff2f7a" stroke="#fff" stroke-width="'+sw+'" style="cursor:grab"/><text x="'+(p.x+r*1.3)+'" y="'+(p.y-r)+'" fill="#fff" font-size="'+r*1.6+'" font-family="Manrope" font-weight="800" pointer-events="none" stroke="#0008" stroke-width="'+sw/2+'" paint-order="stroke">'+(i+1)+'</text>').join('');
+ $('step').innerHTML=(autoMsg?autoMsg+' ':'')+(pts.length<8?'Punto '+(pts.length+1)+' de 8: toca <b>'+NAMES[pts.length]+'</b>.':'Listo. Arrastra cualquier punto para afinar la medida.');
+}
+
+function svgPt(e){const p=mir.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=mir.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
+mir.addEventListener('pointerdown',e=>{
+ if(!img)return;const t=e.target;
+ if(t.classList&&t.classList.contains('pt')){drag=+t.dataset.i;try{mir.setPointerCapture(e.pointerId)}catch(_){};e.preventDefault();return}
+ if(pts.length<8){const p=svgPt(e);pts.push({x:p.x,y:p.y});autoMsg='';draw();analyse()}
+});
+mir.addEventListener('pointermove',e=>{if(drag<0)return;const p=svgPt(e);pts[drag]={x:Math.max(0,Math.min(img.w,p.x)),y:Math.max(0,Math.min(img.h,p.y))};draw();analyse()});
+const end=()=>{drag=-1};mir.addEventListener('pointerup',end);mir.addEventListener('pointercancel',end);
+
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function classify(){
+ const Lg=dist(pts[0],pts[1]),F=dist(pts[2],pts[3]),C=dist(pts[4],pts[5]),J=dist(pts[6],pts[7]);
+ const v=[Lg/C,F/C,J/C];
+ const sc=Object.entries(SHAPES).map(([k,o])=>{const d=((v[0]-o.p[0])*1.5)**2+(v[1]-o.p[1])**2+(v[2]-o.p[2])**2;return{k,d}}).sort((a,b)=>a.d-b.d);
+ const ws=sc.map(s=>Math.exp(-s.d/0.012)),tot=ws.reduce((a,b)=>a+b,0);
+ return{v,F,C,J,Lg,best:sc[0].k,second:sc[1].k,conf:Math.round(ws[0]/tot*100)};
+}
+function prefs(){return{s:$('sex').value,h:$('hair').value,l:$('len').value,m:+$('maint').value}}
+function rank(shape,pr){
+ return CUTS.filter(c=>pr.s==='u'||c.s===pr.s||c.s==='u').map(c=>{
+  let sc=0;if(c.g.includes(shape))sc+=5;if(c.a.includes(shape))sc-=6;
+  sc+=c.h.includes(pr.h)?2:-5;if(pr.l)sc+=c.l===pr.l?3:-1;sc-=Math.abs(c.m-pr.m)*1.5;
+  return{c,sc};
+ }).sort((a,b)=>b.sc-a.sc).slice(0,5);
+}
+let last=null;
+function analyse(){
+ const out=$('result');
+ if(pts.length<8){last=null;out.innerHTML='<p class="empty">Marca los 8 puntos de la cara para ver la forma y las recomendaciones.</p>';return}
+ const r=classify(),pr=prefs(),top=rank(r.best,pr),S=SHAPES[r.best];last={r,top};
+ const max=Math.max(r.Lg,r.C,r.F,r.J);
+ const row=(n,v)=>'<div class="row"><span>'+n+'</span><div class="bar"><i style="width:'+(v/max*100).toFixed(1)+'%"></i></div><span>'+(v/r.C).toFixed(2)+'</span></div>';
+ out.innerHTML='<div class="shape">'+shapeIcon(r.best)+'<div><div class="note">Forma de cara'+(isDemo?' · ejemplo':'')+'</div><div class="name">'+esc(r.best[0].toUpperCase()+r.best.slice(1))+'</div><p>'+esc(S.t)+'</p><div class="note">Seguridad '+r.conf+'%'+(r.conf<60?' · también podría ser '+esc(r.second):'')+'</div></div></div>'+
+ '<div class="meas" aria-label="Medidas relativas al ancho de pómulos">'+row('Largo',r.Lg)+row('Frente',r.F)+row('Pómulos',r.C)+row('Mandíbula',r.J)+'</div>'+
+ '<h2 style="margin-top:26px">Cortes recomendados</h2><div class="recs">'+top.map((t,i)=>{const c=t.c,fit=c.g.includes(r.best);
+  return '<article class="rec'+(favs.has(c.n)?' fav':'')+'">'+hairIcon(c.ic)+'<div><div class="rh"><h3>'+(i+1)+'. '+esc(c.n)+'</h3>'+(fit?'<span class="fit">Ideal para su cara</span>':'')+'</div><div class="meta">'+esc(c.l[0].toUpperCase()+c.l.slice(1))+' · mantenimiento '+['bajo','normal','alto'][c.m-1]+'</div><p>'+esc(c.d)+(fit?' '+esc(S.w):'')+'</p><div class="btns"><button type="button" class="out" data-fav="'+esc(c.n)+'">'+(favs.has(c.n)?'Le gusta ✓':'Le gusta')+'</button><button type="button" class="out" data-try="'+esc(c.n)+'">Verme con este corte</button></div></div></article>'}).join('')+'</div>'+
+ '<div id="tryBox" class="try"></div><div class="btns" style="margin-top:16px"><button type="button" class="pri" id="copy">Copiar resumen para WhatsApp</button></div><textarea class="sum" id="sum" readonly aria-label="Resumen"></textarea>'+
+ '<p class="note" style="margin-top:14px">La prueba virtual la genera una IA: es orientativa, el resultado real depende del pelo de cada cliente.</p>';
+ renderTry();
+}
+const COLOR_N={natural:'su color',castano:'castaño',rubio:'rubio miel',platino:'platino',cobrizo:'cobrizo',negro:'negro',mechas:'mechas'};
+function renderTry(){
+ const box=$('tryBox');if(!box)return;
+ if(!tries.length&&!busy&&!tryErr){box.innerHTML='';return}
+ const t=sel>=0?tries[sel]:null;
+ const after=busy?'<div class="wait">Generando “'+esc(busy)+'”…<br>suele tardar 10-20 segundos</div>':t?'<img src="'+esc(t.url)+'" alt="Cliente con '+esc(t.n)+'"><figcaption>'+esc(t.n+' · '+t.col)+'</figcaption>':'<div class="wait">Pulsa «Verme con este corte»</div>';
+ box.innerHTML='<h2>Prueba virtual</h2><div class="ba"><figure><img src="'+esc(img.url)+'" alt="Foto original"><figcaption>Antes</figcaption></figure><figure>'+after+'</figure></div>'+
+  (tries.length>1?'<div class="thumbs" aria-label="Cortes probados">'+tries.map((x,i)=>'<button type="button" data-sel="'+i+'" aria-pressed="'+(i===sel)+'" title="'+esc(x.n)+'"><img src="'+esc(x.url)+'" alt="'+esc(x.n)+'"></button>').join('')+'</div>':'')+
+  (tryErr?'<p class="err">'+esc(tryErr)+'</p>':'');
+}
+async function tryOn(name){
+ const c=CUTS.find(x=>x.n===name);if(!c||busy)return;
+ tryErr='';
+ if(isDemo)tryErr='Para la prueba virtual haz una foto real: la cara de ejemplo es un dibujo.';
+ else if(!API_URL)tryErr='La prueba virtual funcionará cuando la app esté en tu servidor con la función de IA conectada.';
+ else if(!$('code').value.trim())tryErr='Escribe el código del salón en Preferencias para usar la prueba virtual.';
+ if(tryErr){renderTry();$('tryBox').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ busy=c.n;renderTry();$('tryBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+ const col=$('color').value;
+ try{
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','x-salon-code':$('code').value.trim()},body:JSON.stringify({image:img.url,corte:c.n,descripcion:c.d,color:col})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.image)throw new Error(d.error||('Error '+r.status));
+  if(!/^data:image\/(png|jpeg|webp);base64,/.test(d.image))throw new Error('Respuesta no válida');
+  tries.push({n:c.n,url:d.image,col:COLOR_N[col]||col});sel=tries.length-1;
+ }catch(e){tryErr='No se pudo generar: '+(e.message||'sin conexión')}
+ busy='';renderTry();
+}
+$('result').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.try){tryOn(b.dataset.try);return}
+ if(b.dataset.sel){sel=+b.dataset.sel;renderTry();return}
+ if(b.dataset.fav){const n=b.dataset.fav;favs.has(n)?favs.delete(n):favs.add(n);analyse();return}
+ if(b.id==='copy'&&last){
+  const list=last.top.filter(t=>favs.has(t.c.n));const use=list.length?list:last.top.slice(0,3);
+  const txt='Tu asesoría de corte\nForma de cara: '+last.r.best+'\n'+SHAPES[last.r.best].t+'\n\n'+(list.length?'Los que te gustaron:':'Te recomendamos:')+'\n'+use.map((t,i)=>(i+1)+'. '+t.c.n+' – '+t.c.d).join('\n');
+  const ta=$('sum');ta.value=txt;
+  try{await navigator.clipboard.writeText(txt);b.textContent='Copiado ✓';ta.style.display='none'}catch(_){ta.style.display='block';ta.select();b.textContent='Selecciona y copia el texto'}
+  setTimeout(()=>{b.textContent='Copiar resumen para WhatsApp'},2500);
+ }
+});
+['sex','hair','len','maint'].forEach(id=>$(id).addEventListener('change',analyse));
+$('undo').addEventListener('click',()=>{pts.pop();draw();analyse()});
+$('reset').addEventListener('click',()=>{pts=[];autoMsg='';draw();analyse()});
+
+async function tryAuto(cv){
+ const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+ const run=(async()=>{
+  const mp=await import(V+'/vision_bundle.mjs');
+  const fs=await mp.FilesetResolver.forVisionTasks(V+'/wasm');
+  const fl=await mp.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'IMAGE',numFaces:1});
+  const res=fl.detect(cv);const lm=res.faceLandmarks&&res.faceLandmarks[0];if(!lm)throw new Error('sin cara');
+  const P=i=>({x:lm[i].x*cv.width,y:lm[i].y*cv.height});
+  const top=P(10),chin=P(152);top.y-=(chin.y-top.y)*0.08;
+  const pair=(a,b)=>{const p=P(a),q=P(b);return p.x<q.x?[p,q]:[q,p]};
+  return[top,chin,...pair(54,284),...pair(234,454),...pair(172,397)];
+ })();
+ return Promise.race([run,new Promise((_,rej)=>setTimeout(()=>rej(new Error('tiempo')),12000))]);
+}
+
+async function load(file){
+ if(!file)return;
+ const url=URL.createObjectURL(file);const im=new Image();
+ im.onload=async()=>{
+  const k=Math.min(1,1000/Math.max(im.width,im.height));const cv=document.createElement('canvas');
+  cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  URL.revokeObjectURL(url);img={url:cv.toDataURL('image/jpeg',.88),w:cv.width,h:cv.height};pts=[];isDemo=false;favs.clear();tries=[];sel=-1;tryErr='';
+  autoMsg='Buscando la cara…';draw();analyse();
+  try{pts=await tryAuto(cv);autoMsg='Cara detectada automáticamente.'}
+  catch(_){if(!pts.length)autoMsg='La detección automática no está disponible aquí: márcala a mano.'}
+  draw();analyse();
+ };
+ im.src=url;
+}
+$('cam').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
+$('up').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
+
+function demo(){
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750"><defs><radialGradient id="g" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#e9c2a6"/><stop offset="1" stop-color="#c8957a"/></radialGradient></defs><rect width="600" height="750" fill="#4a2a45"/><path d="M90 720Q300 600 510 720V750H90z" fill="#2c1a2a"/><rect x="255" y="580" width="90" height="110" fill="#c8957a"/><path d="M120 420Q90 120 300 110T480 420Q470 230 300 200 130 230 120 420z" fill="#2b1a14"/><ellipse cx="300" cy="400" rx="162" ry="228" fill="url(#g)"/><path d="M140 330Q170 170 300 165T460 330Q430 215 300 205 170 215 140 330z" fill="#2b1a14"/><ellipse cx="240" cy="380" rx="20" ry="11" fill="#3a2520"/><ellipse cx="360" cy="380" rx="20" ry="11" fill="#3a2520"/><path d="M212 352q28-14 56 0M332 352q28-14 56 0" stroke="#3a2520" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M300 400v70q-14 8 0 12" stroke="#a87660" stroke-width="5" fill="none"/><path d="M255 540q45 22 90 0" stroke="#9a4a52" stroke-width="8" fill="none" stroke-linecap="round"/></svg>';
+ img={url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),w:600,h:750};
+ pts=[{x:300,y:178},{x:300,y:628},{x:160,y:262},{x:440,y:262},{x:140,y:385},{x:460,y:385},{x:175,y:532},{x:425,y:532}];
+ isDemo=true;autoMsg='Ejemplo con una cara dibujada.';draw();analyse();
+}
+$('demo').addEventListener('click',()=>{favs.clear();tries=[];sel=-1;tryErr='';demo()});
+demo();
+}
+</script>
+</body>
+</html>

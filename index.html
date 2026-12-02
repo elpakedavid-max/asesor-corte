@@ -253,7 +253,7 @@ async function tryOn(name){
  busy=c.n;renderTry();$('tryBox').scrollIntoView({behavior:'smooth',block:'nearest'});
  const col=$('color').value;
  try{
-  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','x-salon-code':$('code').value.trim()},body:JSON.stringify({image:img.url,corte:c.n,descripcion:c.d,color:col})});
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','x-salon-code':$('code').value.trim()},body:JSON.stringify({image:img.url,corte:c.n,descripcion:c.d,color:col,w:img.w,h:img.h})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.image)throw new Error(d.error||('Error '+r.status));
   if(!/^data:image\/(png|jpeg|webp);base64,/.test(d.image))throw new Error('Respuesta no válida');

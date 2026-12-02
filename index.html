@@ -90,7 +90,7 @@ select,input.inp{font:16px Manrope,sans-serif;min-height:46px;border-radius:12px
 .lc{scroll-snap-align:start;display:flex;flex-direction:column}
 .ph{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--panel);display:grid;place-items:center;border:0;padding:0;width:100%;cursor:pointer}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph svg{width:44%;height:auto;opacity:.9}
+.ph svg{width:72%;height:auto}
 .ph .n{position:absolute;left:10px;top:10px;font:600 12px Manrope,sans-serif;background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 10px}
 .ph .tag{position:absolute;left:10px;bottom:10px;font:600 12px Manrope,sans-serif;background:#000a;color:#fff;border-radius:999px;padding:4px 10px}
 .shim{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:12px;background:linear-gradient(100deg,var(--panel) 30%,color-mix(in srgb,var(--panel) 70%,var(--bg)) 50%,var(--panel) 70%) 0 0/300% 100%}
@@ -308,7 +308,7 @@ $('code').addEventListener('change',()=>store('salonCode',$('code').value.trim()
 if(store('modo')==='manual')mode='manual';
 
 function hairIcon(k){
- const head='<ellipse cx="32" cy="36" rx="13" ry="16" fill="var(--soft)" stroke="var(--mute)" stroke-width="1.5"/><path d="M22 58q10 6 20 0" stroke="var(--mute)" stroke-width="1.5" fill="none"/>';
+ const head='<path d="M23 54c0 4-3 6-9 9M41 54c0 4 3 6 9 9" fill="none" stroke="var(--mute)" stroke-width="1" stroke-linecap="round"/><path d="M32 18c8 0 13 7 13 16 0 9-6 17-13 19-7-2-13-10-13-19 0-9 5-16 13-16z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.1"/><path d="M27 36q2 1 4 0M33 36q2 1 4 0M30 45q2 1 4 0" fill="none" stroke="var(--ink)" stroke-width=".9" stroke-linecap="round" opacity=".7"/>';
  const hair={
   p:'<path d="M19 36q-1-19 13-19t13 19q-2-11-13-12-11 1-13 12z"/><circle cx="32" cy="13" r="6"/>',
   c0:'<path d="M19 33q0-15 13-15t13 15q-3-8-13-8t-13 8z"/>',
@@ -319,7 +319,7 @@ function hairIcon(k){
   mf:'<path d="M17 52q-6-36 15-36t15 36l-4 1q1-20-3-26-10 6-21 2-4 6-3 24z"/>',
   l:'<path d="M15 62q-8-46 17-46t17 46h-5q2-34-12-36-14 2-12 36z"/>'
  }[k]||'';
- return '<svg viewBox="0 0 64 64" aria-hidden="true">'+head+'<g fill="var(--rose)" opacity=".9">'+hair+'</g></svg>';
+ return '<svg viewBox="0 0 64 64" aria-hidden="true">'+head+'<g fill="var(--acc)" fill-opacity=".16" stroke="var(--acc)" stroke-width="1.1" stroke-linejoin="round">'+hair+'</g></svg>';
 }
 function shapeIcon(s){
  const d={ovalada:'M42 8C60 8 68 30 66 52 63 80 52 96 42 96S21 80 18 52C16 30 24 8 42 8z',redonda:'M42 14C64 14 72 36 72 54 72 80 58 94 42 94S12 80 12 54C12 36 20 14 42 14z',cuadrada:'M16 14H68Q70 14 70 18V72Q68 92 42 94 16 92 14 72V18Q14 14 16 14z',
@@ -331,7 +331,7 @@ function shapeIcon(s){
 
 /* ---------- espejo ---------- */
 function draw(){
- if(!img){mir.setAttribute('viewBox','0 0 400 500');mir.innerHTML='<rect width="400" height="500" fill="#0b0909"/><ellipse cx="200" cy="225" rx="92" ry="122" fill="none" stroke="#ffffff40" stroke-width="1.5" stroke-dasharray="6 8"/><text x="200" y="415" fill="#ffffff99" font-family="Manrope" font-size="17" text-anchor="middle">De frente, con la frente despejada</text>';$('step').innerHTML='Haz una foto al cliente o pulsa <b>Ejemplo</b> para ver cómo funciona.';steps();return}
+ if(!img){mir.setAttribute('viewBox','0 0 400 500');mir.innerHTML='<defs><radialGradient id="eg" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#2a2322"/><stop offset="1" stop-color="#0b0909"/></radialGradient></defs><rect width="400" height="500" fill="url(#eg)"/><g fill="none" stroke="#e9dfd6" stroke-width="1.2" stroke-linecap="round" opacity=".55"><path d="M200 110c55 0 88 48 88 108 0 62-40 118-88 130-48-12-88-68-88-130 0-60 33-108 88-108z" stroke-dasharray="2 7"/><path d="M172 352c0 22-4 34-30 46-40 18-70 30-90 60M228 352c0 22 4 34 30 46 40 18 70 30 90 60"/></g><g stroke="#c98a99" stroke-width="1" opacity=".7"><path d="M200 96v14M200 348v14M100 218h14M286 218h14"/></g><text x="200" y="470" fill="#e9dfd6" fill-opacity=".7" font-family="Manrope" font-size="15" letter-spacing=".5" text-anchor="middle">Rostro de frente, frente despejada</text>';$('step').innerHTML='Haz una foto al cliente o pulsa <b>Ejemplo</b> para ver cómo funciona.';steps();return}
  const r=img.w/85,sw=img.w/400;
  const L=(a,b)=>pts[a]&&pts[b]?'<line x1="'+pts[a].x+'" y1="'+pts[a].y+'" x2="'+pts[b].x+'" y2="'+pts[b].y+'" stroke="#ffffffcc" stroke-width="'+sw+'" stroke-dasharray="'+sw*5+' '+sw*4+'"/>':'';
  mir.setAttribute('viewBox','0 0 '+img.w+' '+img.h);
@@ -524,10 +524,10 @@ $('cam').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''
 $('up').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
 
 function demo(){
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750"><defs><radialGradient id="g" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#e9c2a6"/><stop offset="1" stop-color="#c8957a"/></radialGradient></defs><rect width="600" height="750" fill="#2a2424"/><path d="M90 720Q300 600 510 720V750H90z" fill="#141111"/><rect x="255" y="580" width="90" height="110" fill="#c8957a"/><path d="M120 420Q90 120 300 110T480 420Q470 230 300 200 130 230 120 420z" fill="#2b1a14"/><ellipse cx="300" cy="400" rx="162" ry="228" fill="url(#g)"/><path d="M140 330Q170 170 300 165T460 330Q430 215 300 205 170 215 140 330z" fill="#2b1a14"/><ellipse cx="240" cy="380" rx="20" ry="11" fill="#3a2520"/><ellipse cx="360" cy="380" rx="20" ry="11" fill="#3a2520"/><path d="M212 352q28-14 56 0M332 352q28-14 56 0" stroke="#3a2520" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M300 400v70q-14 8 0 12" stroke="#a87660" stroke-width="5" fill="none"/><path d="M255 540q45 22 90 0" stroke="#9a4a52" stroke-width="8" fill="none" stroke-linecap="round"/></svg>';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750"><defs><radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#2b2423"/><stop offset="1" stop-color="#100d0d"/></radialGradient><linearGradient id="hr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2b28"/><stop offset="1" stop-color="#1a1414"/></linearGradient><radialGradient id="sk" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#e8d3c4"/><stop offset="1" stop-color="#c9a894"/></radialGradient></defs><rect width="600" height="750" fill="url(#bg)"/><path d="M300 112C178 112 112 205 116 350c3 115-18 215-60 300 60 30 120 40 160 30 20-110 10-200 16-300 4-70 30-110 68-140 38 30 64 70 68 140 6 100-4 190 16 300 40 10 100 0 160-30-42-85-63-185-60-300 4-145-62-238-184-238z" fill="url(#hr)"/><path d="M262 612c0 40-4 70-6 92M338 612c0 40 4 70 6 92" stroke="#c9a894" stroke-width="58" fill="none" stroke-linecap="round" opacity=".0"/><path d="M258 600v104c-50 10-110 26-160 46h404c-50-20-110-36-160-46V600z" fill="#c9a894"/><path d="M180 750c30-30 70-44 120-44s90 14 120 44" fill="#1d1717"/><path d="M300 185c95 0 152 85 152 190 0 95-42 185-100 230-22 17-37 23-52 23s-30-6-52-23c-58-45-100-135-100-230 0-105 57-190 152-190z" fill="url(#sk)"/><path d="M300 118c-70 4-128 60-140 150 30-48 80-78 140-82 60 4 110 34 140 82-12-90-70-146-140-150z" fill="url(#hr)"/><g fill="none" stroke="#6b4a42" stroke-linecap="round"><path d="M215 342q33-16 66-4" stroke-width="4"/><path d="M319 338q33-12 66 4" stroke-width="4"/><path d="M226 380q24 12 50 0M324 380q26 12 50 0" stroke-width="3"/><path d="M232 386l-4 7M246 390l-2 8M262 388l1 8M338 388l-1 8M354 390l2 8M368 386l4 7" stroke-width="1.6"/><path d="M300 400q-10 48-6 66 6 8 18 2" stroke="#a8806f" stroke-width="2.4"/></g><path d="M262 528q20-12 38-4 18-8 38 4-38 26-76 0z" fill="#b5707d"/><path d="M262 528q38 6 76 0" stroke="#8e4f60" stroke-width="1.6" fill="none"/><circle cx="152" cy="440" r="5" fill="#d8b98a"/><circle cx="448" cy="440" r="5" fill="#d8b98a"/><path d="M300 118c-4 30-6 50-4 70" stroke="#4b3833" stroke-width="2" fill="none"/></svg>';
  resetClient();img={url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),w:600,h:750};
- pts=[{x:300,y:178},{x:300,y:628},{x:160,y:262},{x:440,y:262},{x:140,y:385},{x:460,y:385},{x:175,y:532},{x:425,y:532}];
- isDemo=true;autoMsg='Ejemplo con una cara dibujada.';draw();analyse();
+ pts=[{x:300,y:190},{x:300,y:626},{x:178,y:262},{x:422,y:262},{x:150,y:385},{x:450,y:385},{x:184,y:532},{x:416,y:532}];
+ isDemo=true;autoMsg='Ejemplo ilustrado.';draw();analyse();
 }
 $('demo').addEventListener('click',demo);
 demo();

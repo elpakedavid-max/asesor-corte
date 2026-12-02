@@ -70,6 +70,21 @@ input#code,select{font:16px Manrope,sans-serif;min-height:44px;border-radius:12p
 .thumbs button[aria-pressed=true]{border-color:var(--rose)}
 .thumbs img{width:100%;height:100%;object-fit:cover}
 .err{color:var(--rose);font-weight:600;font-size:14px;margin:8px 0 0}
+.cat{background:var(--soft)}
+.catwrap{max-width:1240px;margin:0 auto}
+.filters{display:grid;gap:10px;margin-bottom:6px}
+#q{font:16px Manrope,sans-serif;min-height:48px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 18px;max-width:480px;width:100%}
+#q:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--bg);color:var(--ink);border-color:var(--line);min-height:40px;padding:6px 14px}
+.chips button[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin-top:8px}
+.ci{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:12px}
+.ci svg{width:52px;height:52px}
+.ci h3{font-size:18px}
+.ci p{margin:4px 0 8px;font-size:14px}
+.ci .meta{font-size:12px;color:var(--mute);margin-top:2px}
+.ci button{min-height:40px;padding:6px 14px}
 .sum{width:100%;min-height:140px;margin-top:10px;font:14px/1.5 Manrope,sans-serif;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;display:none}
 @media (prefers-reduced-motion:no-preference){.pt{transition:r .15s}.rec{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
@@ -112,10 +127,25 @@ input#code,select{font:16px Manrope,sans-serif;min-height:44px;border-radius:12p
         </div>
       </div>
 
+      <div id="tryBox" class="try"></div>
       <div id="result"></div>
     </section>
   </div>
 </main>
+
+<section class="band cat" id="catalogo" aria-labelledby="cath">
+  <div class="catwrap">
+    <h2 id="cath">Catálogo de cortes y peinados</h2>
+    <p class="note" style="margin:0 0 14px">Elige cualquier corte y pulsa «Probar» para verlo sobre la foto del cliente.</p>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Buscar: bob, fade, flequillo…" aria-label="Buscar corte">
+      <div class="chips" id="fg" role="group" aria-label="Estilo"><button type="button" data-g="m" aria-pressed="true">Mujer</button><button type="button" data-g="h" aria-pressed="false">Hombre</button><button type="button" data-g="u" aria-pressed="false">Todos</button></div>
+      <div class="chips" id="fl" role="group" aria-label="Largo"><button type="button" data-l="" aria-pressed="true">Todo</button><button type="button" data-l="corto" aria-pressed="false">Corto</button><button type="button" data-l="medio" aria-pressed="false">Medio</button><button type="button" data-l="largo" aria-pressed="false">Largo</button><button type="button" data-l="peinado" aria-pressed="false">Peinados</button></div>
+    </div>
+    <p class="note" id="count"></p>
+    <div class="catgrid" id="catgrid"></div>
+  </div>
+</section>
 
 <script>
 {
@@ -154,7 +184,52 @@ const CUTS=[
  {n:'Rizos arriba con degradado bajo',s:'h',l:'corto',ic:'cv',g:['ovalada','redonda','cuadrada','corazón'],a:[],h:['rizado','ondulado'],m:2,d:'Deja el rizo natural arriba y limpia los laterales.'},
  {n:'Melena masculina',s:'h',l:'largo',ic:'l',g:['ovalada','cuadrada','diamante','corazón'],a:['redonda'],h:ALL,m:1,d:'Pelo largo a la altura de los hombros, con capas suaves.'},
  {n:'Taper con flequillo desordenado',s:'h',l:'corto',ic:'cf',g:['alargada','ovalada','corazón','diamante'],a:[],h:ALL,m:2,d:'Flequillo con textura que acorta la frente.'},
- {n:'Ivy League',s:'h',l:'corto',ic:'c',g:['ovalada','cuadrada','redonda','diamante'],a:[],h:['liso','ondulado'],m:1,d:'Corto y ordenado, un poco más largo delante para la raya.'}
+ {n:'Ivy League',s:'h',l:'corto',ic:'c',g:['ovalada','cuadrada','redonda','diamante'],a:[],h:['liso','ondulado'],m:1,d:'Corto y ordenado, un poco más largo delante para la raya.'},
+ {n:'Bob francés con flequillo',s:'m',l:'corto',ic:'cf',g:['ovalada','corazón','alargada'],a:['redonda'],h:['liso','ondulado'],m:2,d:'Bob corto a la altura de los pómulos con flequillo recto, estilo parisino.'},
+ {n:'Bob graduado (invertido)',s:'m',l:'corto',ic:'c',g:['ovalada','corazón','diamante','alargada'],a:['redonda'],h:['liso'],m:3,d:'Más corto en la nuca y más largo delante; da volumen atrás.'},
+ {n:'Bob texturizado despeinado',s:'m',l:'corto',ic:'c',g:['ovalada','cuadrada','corazón','redonda'],a:[],h:ALL,m:1,d:'Puntas desfiladas y efecto despeinado; se seca al aire.'},
+ {n:'Bob rizado',s:'m',l:'corto',ic:'c',g:['ovalada','alargada','corazón','diamante'],a:['redonda'],h:['rizado','ondulado'],m:2,d:'Bob cortado en seco que respeta la forma del rizo.'},
+ {n:'Bixie (bob + pixie)',s:'m',l:'corto',ic:'cf',g:['ovalada','corazón','cuadrada','alargada'],a:[],h:['liso','ondulado'],m:2,d:'Entre pixie y bob: corto con capas largas y flequillo.'},
+ {n:'Pixie clásico',s:'m',l:'corto',ic:'c',g:['ovalada','corazón','diamante'],a:['redonda','alargada'],h:['liso'],m:2,d:'Muy corto y pegado, despeja el rostro y resalta los ojos.'},
+ {n:'Pixie con undercut',s:'m',l:'corto',ic:'cv',g:['ovalada','corazón','diamante'],a:['alargada'],h:['liso','ondulado'],m:2,d:'Nuca o lateral rapado y largo arriba; atrevido y moderno.'},
+ {n:'Garçon',s:'m',l:'corto',ic:'c',g:['ovalada','corazón','diamante'],a:['redonda'],h:['liso'],m:1,d:'Corte corto de inspiración masculina, muy fácil de llevar.'},
+ {n:'Afro corto definido',s:'m',l:'corto',ic:'cv',g:['ovalada','corazón','diamante'],a:[],h:['rizado'],m:2,d:'Rizo natural corto con forma redondeada y laterales cortos.'},
+ {n:'Clavicut (a la clavícula)',s:'m',l:'medio',ic:'m',g:['ovalada','redonda','cuadrada','corazón','alargada','diamante'],a:[],h:ALL,m:1,d:'Melena recta a la altura de la clavícula; favorece a casi todas.'},
+ {n:'Lob ondulado (beach waves)',s:'m',l:'medio',ic:'m',g:['ovalada','redonda','cuadrada','corazón','diamante'],a:[],h:ALL,m:2,d:'Bob largo con ondas playeras y textura.'},
+ {n:'Wolf cut',s:'u',l:'medio',ic:'mf',g:['ovalada','cuadrada','corazón','alargada'],a:['redonda'],h:ALL,m:1,d:'Mezcla de shag y mullet: mucho volumen arriba y puntas largas.'},
+ {n:'Capas en cascada',s:'m',l:'medio',ic:'m',g:['cuadrada','corazón','ovalada','diamante'],a:[],h:ALL,m:3,d:'Capas marcadas alrededor de la cara, estilo años 90.'},
+ {n:'Melena midi con raya al lado',s:'m',l:'medio',ic:'m',g:['redonda','cuadrada','corazón','ovalada'],a:[],h:['liso','ondulado'],m:2,d:'Raya lateral profunda que crea asimetría y estiliza.'},
+ {n:'Melena con puntas hacia fuera',s:'m',l:'medio',ic:'m',g:['alargada','corazón','ovalada'],a:[],h:['liso'],m:3,d:'Puntas vueltas hacia fuera, aire retro y desenfadado.'},
+ {n:'Mullet moderno',s:'u',l:'medio',ic:'mf',g:['ovalada','corazón','diamante','cuadrada'],a:['redonda'],h:ALL,m:2,d:'Corto delante y en los lados, largo detrás.'},
+ {n:'Butterfly cut',s:'m',l:'largo',ic:'l',g:['ovalada','redonda','cuadrada','corazón','alargada','diamante'],a:[],h:ALL,m:3,d:'Capas cortas que enmarcan la cara sobre un largo con mucho volumen.'},
+ {n:'Corte en V',s:'m',l:'largo',ic:'l',g:['ovalada','redonda','cuadrada'],a:['alargada'],h:['liso','ondulado'],m:1,d:'Las puntas terminan en pico en la espalda.'},
+ {n:'Corte en U',s:'m',l:'largo',ic:'l',g:['ovalada','corazón','diamante','cuadrada'],a:[],h:ALL,m:1,d:'Puntas redondeadas por detrás, más suave que el corte en V.'},
+ {n:'Hime cut',s:'m',l:'largo',ic:'l',g:['ovalada','alargada'],a:['redonda'],h:['liso'],m:3,d:'Mechones rectos a la altura de las mejillas sobre melena larga recta.'},
+ {n:'Largo con flequillo cortina',s:'m',l:'largo',ic:'l',g:['alargada','corazón','cuadrada','ovalada','diamante'],a:[],h:ALL,m:2,d:'Melena larga con flequillo abierto que enmarca los ojos.'},
+ {n:'Shag largo',s:'m',l:'largo',ic:'l',g:['ovalada','cuadrada','corazón','alargada'],a:[],h:['ondulado','rizado'],m:1,d:'Muchas capas sobre pelo largo, textura natural.'},
+ {n:'Rizos largos en capas',s:'m',l:'largo',ic:'l',g:['ovalada','redonda','cuadrada','corazón','alargada','diamante'],a:[],h:['rizado'],m:2,d:'Capas largas que reparten el volumen del rizo.'},
+ {n:'Coleta alta pulida',s:'m',l:'peinado',ic:'p',g:['ovalada','corazón','diamante'],a:['redonda'],h:ALL,m:2,d:'Coleta tirante en lo alto de la cabeza, efecto lifting.'},
+ {n:'Moño bajo elegante',s:'m',l:'peinado',ic:'p',g:['ovalada','redonda','cuadrada','corazón','alargada','diamante'],a:[],h:ALL,m:2,d:'Recogido bajo en la nuca, pulido, para eventos.'},
+ {n:'Moño despeinado',s:'m',l:'peinado',ic:'p',g:['ovalada','redonda','cuadrada','corazón'],a:[],h:ALL,m:1,d:'Recogido alto informal con mechones sueltos.'},
+ {n:'Semirrecogido con ondas',s:'m',l:'peinado',ic:'p',g:['ovalada','redonda','cuadrada','corazón','alargada','diamante'],a:[],h:ALL,m:2,d:'Parte de arriba recogida y el resto suelto con ondas.'},
+ {n:'Trenza de espiga lateral',s:'m',l:'peinado',ic:'p',g:['ovalada','redonda','cuadrada','corazón','alargada','diamante'],a:[],h:ALL,m:2,d:'Trenza de espiga suelta caída sobre un hombro.'},
+ {n:'Trenzas de boxeadora',s:'m',l:'peinado',ic:'p',g:['ovalada','corazón','diamante'],a:[],h:ALL,m:2,d:'Dos trenzas de raíz pegadas desde la frente.'},
+ {n:'Ondas al agua (retro)',s:'m',l:'peinado',ic:'p',g:['ovalada','corazón','diamante'],a:[],h:['liso','ondulado'],m:3,d:'Ondas marcadas y brillantes estilo años 20.'},
+ {n:'Liso pulido efecto espejo',s:'m',l:'peinado',ic:'p',g:['ovalada','redonda'],a:[],h:['liso','ondulado'],m:3,d:'Liso total con mucho brillo y raya marcada.'},
+ {n:'Degradado alto',s:'h',l:'corto',ic:'cv',g:['ovalada','redonda','cuadrada'],a:['alargada'],h:ALL,m:2,d:'Laterales muy cortos hasta arriba con contraste marcado.'},
+ {n:'Degradado medio con raya marcada',s:'h',l:'corto',ic:'c',g:['ovalada','cuadrada','redonda'],a:[],h:['liso','ondulado'],m:2,d:'Raya dibujada a navaja y degradado a media altura.'},
+ {n:'Degradado bajo texturizado',s:'h',l:'corto',ic:'c',g:['ovalada','cuadrada','corazón','diamante'],a:[],h:ALL,m:2,d:'Degradado discreto junto a la oreja y textura arriba.'},
+ {n:'Burst fade',s:'h',l:'corto',ic:'c',g:['ovalada','redonda','diamante'],a:[],h:['ondulado','rizado'],m:2,d:'Degradado en semicírculo alrededor de la oreja.'},
+ {n:'Corte militar (crew cut)',s:'h',l:'corto',ic:'c0',g:['ovalada','cuadrada','diamante'],a:['redonda'],h:ALL,m:1,d:'Muy corto y limpio, algo más largo arriba.'},
+ {n:'Caesar cut',s:'h',l:'corto',ic:'cf',g:['ovalada','cuadrada','redonda','alargada'],a:[],h:ALL,m:1,d:'Corto con flequillo recto y corto hacia delante.'},
+ {n:'Edgar cut',s:'h',l:'corto',ic:'cf',g:['ovalada','cuadrada','alargada'],a:[],h:['liso','ondulado'],m:2,d:'Flequillo recto marcado y degradado alto.'},
+ {n:'Undercut con volumen',s:'h',l:'corto',ic:'cv',g:['ovalada','redonda','cuadrada','corazón'],a:['alargada'],h:['liso','ondulado'],m:3,d:'Laterales rapados sin degradado y largo arriba peinado.'},
+ {n:'Slick back clásico',s:'h',l:'corto',ic:'cv',g:['ovalada','cuadrada','diamante','redonda'],a:['alargada'],h:['liso','ondulado'],m:3,d:'Todo hacia atrás con producto de brillo.'},
+ {n:'Afro con degradado',s:'h',l:'corto',ic:'cv',g:['ovalada','cuadrada','redonda'],a:['alargada'],h:['rizado'],m:2,d:'Afro arriba con laterales degradados.'},
+ {n:'Twists cortos',s:'h',l:'corto',ic:'cv',g:['ovalada','cuadrada','diamante'],a:[],h:['rizado'],m:2,d:'Rizos retorcidos con esponja, definidos y con forma.'},
+ {n:'Raya al medio noventera',s:'h',l:'medio',ic:'mf',g:['ovalada','alargada','corazón','diamante','cuadrada'],a:[],h:['liso','ondulado'],m:2,d:'Flequillo largo abierto en cortina, estilo años 90.'},
+ {n:'Surfero desenfadado',s:'h',l:'medio',ic:'m',g:['ovalada','cuadrada','alargada','corazón'],a:[],h:ALL,m:1,d:'Medio largo con textura y ondas naturales.'},
+ {n:'Pelo largo con moño (man bun)',s:'h',l:'largo',ic:'p',g:['ovalada','cuadrada','diamante'],a:[],h:ALL,m:2,d:'Largo recogido en moño alto o medio.'}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -167,6 +242,7 @@ $('code').addEventListener('change',()=>{try{localStorage.setItem('salonCode',$(
 function hairIcon(k){
  const head='<ellipse cx="32" cy="36" rx="13" ry="16" fill="var(--soft)" stroke="var(--mute)" stroke-width="1.5"/><path d="M22 58q10 6 20 0" stroke="var(--mute)" stroke-width="1.5" fill="none"/>';
  const hair={
+  p:'<path d="M19 36q-1-19 13-19t13 19q-2-11-13-12-11 1-13 12z"/><circle cx="32" cy="13" r="6"/>',
   c0:'<path d="M19 33q0-15 13-15t13 15q-3-8-13-8t-13 8z"/>',
   c:'<path d="M18 38q-2-21 14-21t14 21q-2-12-14-13-12 1-14 13z"/>',
   cv:'<path d="M18 36q-1-24 16-24 13 0 12 24-2-11-14-11-12 0-14 11z"/>',
@@ -212,7 +288,7 @@ function classify(){
 }
 function prefs(){return{s:$('sex').value,h:$('hair').value,l:$('len').value,m:+$('maint').value}}
 function rank(shape,pr){
- return CUTS.filter(c=>pr.s==='u'||c.s===pr.s||c.s==='u').map(c=>{
+ return CUTS.filter(c=>c.l!=='peinado'&&(pr.s==='u'||c.s===pr.s||c.s==='u')).map(c=>{
   let sc=0;if(c.g.includes(shape))sc+=5;if(c.a.includes(shape))sc-=6;
   sc+=c.h.includes(pr.h)?2:-5;if(pr.l)sc+=c.l===pr.l?3:-1;sc-=Math.abs(c.m-pr.m)*1.5;
   return{c,sc};
@@ -221,7 +297,7 @@ function rank(shape,pr){
 let last=null;
 function analyse(){
  const out=$('result');
- if(pts.length<8){last=null;out.innerHTML='<p class="empty">Marca los 8 puntos de la cara para ver la forma y las recomendaciones.</p>';return}
+ if(pts.length<8){last=null;out.innerHTML='<p class="empty">Marca los 8 puntos de la cara para ver la forma y las recomendaciones.</p>';renderTry();renderCat();return}
  const r=classify(),pr=prefs(),top=rank(r.best,pr),S=SHAPES[r.best];last={r,top};
  const max=Math.max(r.Lg,r.C,r.F,r.J);
  const row=(n,v)=>'<div class="row"><span>'+n+'</span><div class="bar"><i style="width:'+(v/max*100).toFixed(1)+'%"></i></div><span>'+(v/r.C).toFixed(2)+'</span></div>';
@@ -229,14 +305,15 @@ function analyse(){
  '<div class="meas" aria-label="Medidas relativas al ancho de pómulos">'+row('Largo',r.Lg)+row('Frente',r.F)+row('Pómulos',r.C)+row('Mandíbula',r.J)+'</div>'+
  '<h2 style="margin-top:26px">Cortes recomendados</h2><div class="recs">'+top.map((t,i)=>{const c=t.c,fit=c.g.includes(r.best);
   return '<article class="rec'+(favs.has(c.n)?' fav':'')+'">'+hairIcon(c.ic)+'<div><div class="rh"><h3>'+(i+1)+'. '+esc(c.n)+'</h3>'+(fit?'<span class="fit">Ideal para su cara</span>':'')+'</div><div class="meta">'+esc(c.l[0].toUpperCase()+c.l.slice(1))+' · mantenimiento '+['bajo','normal','alto'][c.m-1]+'</div><p>'+esc(c.d)+(fit?' '+esc(S.w):'')+'</p><div class="btns"><button type="button" class="out" data-fav="'+esc(c.n)+'">'+(favs.has(c.n)?'Le gusta ✓':'Le gusta')+'</button><button type="button" class="out" data-try="'+esc(c.n)+'">Verme con este corte</button></div></div></article>'}).join('')+'</div>'+
- '<div id="tryBox" class="try"></div><div class="btns" style="margin-top:16px"><button type="button" class="pri" id="copy">Copiar resumen para WhatsApp</button></div><textarea class="sum" id="sum" readonly aria-label="Resumen"></textarea>'+
+ '<div class="btns" style="margin-top:16px"><button type="button" class="pri" id="copy">Copiar resumen para WhatsApp</button></div><textarea class="sum" id="sum" readonly aria-label="Resumen"></textarea>'+
  '<p class="note" style="margin-top:14px">La prueba virtual la genera una IA: es orientativa, el resultado real depende del pelo de cada cliente.</p>';
- renderTry();
+ renderTry();if(typeof renderCat==='function')renderCat();
 }
 const COLOR_N={natural:'su color',castano:'castaño',rubio:'rubio miel',platino:'platino',cobrizo:'cobrizo',negro:'negro',mechas:'mechas'};
 function renderTry(){
  const box=$('tryBox');if(!box)return;
  if(!tries.length&&!busy&&!tryErr){box.innerHTML='';return}
+ if(!img){box.innerHTML='<p class="err">'+esc(tryErr)+'</p>';return}
  const t=sel>=0?tries[sel]:null;
  const after=busy?'<div class="wait">Generando “'+esc(busy)+'”…<br>suele tardar 10-20 segundos</div>':t?'<img src="'+esc(t.url)+'" alt="Cliente con '+esc(t.n)+'"><figcaption>'+esc(t.n+' · '+t.col)+'</figcaption>':'<div class="wait">Pulsa «Verme con este corte»</div>';
  box.innerHTML='<h2>Prueba virtual</h2><div class="ba"><figure><img src="'+esc(img.url)+'" alt="Foto original"><figcaption>Antes</figcaption></figure><figure>'+after+'</figure></div>'+
@@ -246,7 +323,8 @@ function renderTry(){
 async function tryOn(name){
  const c=CUTS.find(x=>x.n===name);if(!c||busy)return;
  tryErr='';
- if(isDemo)tryErr='Para la prueba virtual haz una foto real: la cara de ejemplo es un dibujo.';
+ if(!img)tryErr='Primero haz una foto del cliente con «Hacer foto».';
+ else if(isDemo)tryErr='Para la prueba virtual haz una foto real: la cara de ejemplo es un dibujo.';
  else if(!API_URL)tryErr='La prueba virtual funcionará cuando la app esté en tu servidor con la función de IA conectada.';
  else if(!$('code').value.trim())tryErr='Escribe el código del salón en Preferencias para usar la prueba virtual.';
  if(tryErr){renderTry();$('tryBox').scrollIntoView({behavior:'smooth',block:'nearest'});return}
@@ -274,7 +352,24 @@ $('result').addEventListener('click',async e=>{
   setTimeout(()=>{b.textContent='Copiar resumen para WhatsApp'},2500);
  }
 });
-['sex','hair','len','maint'].forEach(id=>$(id).addEventListener('change',analyse));
+['sex','hair','len','maint'].forEach(id=>$(id).addEventListener('change',()=>{analyse();renderCat()}));
+let catG='m',catL='';
+function renderCat(){
+ const q=$('q').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const shape=last&&last.r.best;
+ const list=CUTS.filter(c=>(catG==='u'||c.s===catG||c.s==='u')&&(!catL||c.l===catL)&&(!q||(c.n+' '+c.d+(/degradado/i.test(c.n+c.d)?' fade':'')+(/flequillo/i.test(c.n+c.d)?' bangs':'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q)))
+  .sort((a,b)=>(shape?(b.g.includes(shape)-a.g.includes(shape)):0));
+ $('count').textContent=list.length+(list.length===1?' opción':' opciones')+(shape?' · primero las ideales para cara '+shape:'');
+ $('catgrid').innerHTML=list.length?list.map(c=>'<article class="ci">'+hairIcon(c.ic)+'<div><h3>'+esc(c.n)+'</h3><div class="meta">'+esc(c.l[0].toUpperCase()+c.l.slice(1))+' · mantenimiento '+['bajo','normal','alto'][c.m-1]+(shape&&c.g.includes(shape)?' · <span class="fit">Ideal para su cara</span>':'')+'</div><p>'+esc(c.d)+'</p><button type="button" class="pri" data-try="'+esc(c.n)+'"'+(busy?' disabled':'')+'>Probar</button></div></article>').join(''):'<p class="empty">No hay cortes con esos filtros.</p>';
+}
+$('catalogo').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g!==undefined){catG=b.dataset.g;$('fg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCat();return}
+ if(b.dataset.l!==undefined){catL=b.dataset.l;$('fl').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCat();return}
+ if(b.dataset.try)tryOn(b.dataset.try);
+});
+$('q').addEventListener('input',renderCat);
+$('sex').addEventListener('change',()=>{const v=$('sex').value;const b=$('fg').querySelector('[data-g="'+v+'"]');if(b)b.click()});
 $('undo').addEventListener('click',()=>{pts.pop();draw();analyse()});
 $('reset').addEventListener('click',()=>{pts=[];autoMsg='';draw();analyse()});
 

@@ -150,6 +150,18 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 #bglass svg{width:100%;height:100%;display:block}
 .ci .add{display:flex;gap:6px;flex-wrap:wrap}
 .ci.on{outline:2px solid var(--acc);outline-offset:-2px}
+.shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px;margin-bottom:16px}
+.shop{display:block;border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none;min-height:64px}
+.shop:hover{border-color:var(--ink)}
+.shop b{display:block;font:600 20px "Cormorant Garamond",Georgia,serif}
+.shop span{font-size:12px;color:var(--mute)}
+.pgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
+@media(max-width:600px){.pgrid2{grid-template-columns:minmax(0,1fr)}}
+.paste{border:1px dashed var(--mute);border-radius:14px;padding:14px;min-height:64px;color:var(--mute);margin:12px 0;font-size:14px;outline:none}
+.paste:focus{border-color:var(--acc);color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.slot a.note{margin-left:6px;color:var(--acc)}
 .sum{width:100%;min-height:150px;margin-top:10px;font:14px/1.5 Manrope,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;display:none}
 </style>
 </head>
@@ -244,6 +256,21 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
       </div>
     </section>
   </div>
+
+  <section class="sect" id="tiendas" aria-labelledby="th2">
+    <div class="shead"><div><h2 id="th2">Tiendas</h2><p>Abre una tienda, elige la prenda y trae aquí su enlace o su foto: se añade al look y, si quieres, se crea la imagen al momento.</p></div></div>
+    <div class="shops" id="shops"></div>
+    <div class="card addbox">
+      <div class="pgrid2">
+        <label class="f">Tipo de prenda<select id="lslot"></select></label>
+        <label class="f">Enlace del producto<input class="inp" id="lurl" type="url" inputmode="url" autocomplete="off" placeholder="Pega aquí el enlace de la prenda"></label>
+      </div>
+      <div class="paste" id="pastebox" contenteditable="true" role="textbox" aria-label="Pega aquí la foto de la prenda">O mantén pulsado aquí y elige <b>Pegar</b> para poner la foto que hayas copiado en la tienda.</div>
+      <label class="chk"><input type="checkbox" id="autolook" checked> Crear el look automáticamente al añadir la prenda</label>
+      <div class="btns" style="margin-top:12px"><button type="button" class="pri" id="ladd">Añadir al look</button></div>
+      <p class="err" id="lmsg" aria-live="polite"></p>
+    </div>
+  </section>
 
   <section class="sect" aria-labelledby="lh2">
     <div class="shead"><div><h2 id="lh2">Looks del cliente</h2><p id="lsub">Cada look combina la ropa elegida y el peinado sobre su foto de cuerpo.</p></div></div>
@@ -665,7 +692,7 @@ function renderOcc(){
 }
 function renderSlots(){
  $('slots').innerHTML=SLOTS.map(([k,lab])=>{const p=outfit[k];
-  return'<div class="slot"><div class="tn">'+(p&&p.img?'<img src="'+esc(p.img)+'" alt="">':gIcon(k))+'</div><div><b>'+esc(lab)+'</b><span class="'+(p?'':'empty')+'">'+esc(p?p.n:'Sin elegir')+'</span></div><div class="btns"><button type="button" class="sec" data-pick="'+k+'">Elegir</button><label class="btn sec">Foto<input type="file" accept="image/*" data-upslot="'+k+'"></label>'+(p?'<button type="button" class="sec" data-del="'+k+'" aria-label="Quitar '+esc(lab)+'">Quitar</button>':'')+'</div></div>'}).join('');
+  return'<div class="slot"><div class="tn">'+(p&&p.img?'<img src="'+esc(p.img)+'" alt="">':gIcon(k))+'</div><div><b>'+esc(lab)+'</b><span class="'+(p?'':'empty')+'">'+esc(p?p.n:'Sin elegir')+'</span>'+(p&&p.src&&/^https:\/\//.test(p.src)?'<a class="note" href="'+esc(p.src)+'" target="_blank" rel="noopener">Ver en tienda</a>':'')+'</div><div class="btns"><button type="button" class="sec" data-pick="'+k+'">Elegir</button><label class="btn sec">Foto<input type="file" accept="image/*" data-upslot="'+k+'"></label>'+(p?'<button type="button" class="sec" data-del="'+k+'" aria-label="Quitar '+esc(lab)+'">Quitar</button>':'')+'</div></div>'}).join('');
 }
 function renderHairSel(){
  const sel=$('lookhair'),v=sel.value,s=gsex();
@@ -756,6 +783,64 @@ function showTab(t){tab=t;$('tab-pelo').hidden=t!=='pelo';$('tab-moda').hidden=t
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 $('sex').addEventListener('change',()=>{renderHairSel();renderGar()});
 function resetModa(){body=null;outfit={};looks=[];occ='';$('lookerr').textContent='';renderModa()}
+
+/* ---------- tiendas ---------- */
+const SHOPS=[['Zara','https://www.zara.com/es/','Tendencia'],['Mango','https://shop.mango.com/es','Tendencia'],['Massimo Dutti','https://www.massimodutti.com/es/','Clásico elegante'],['COS','https://www.cos.com/es-es','Minimalista'],['Arket','https://www.arket.com/es-es','Básicos de calidad'],['& Other Stories','https://www.stories.com/es-es','Femenino'],['El Corte Inglés','https://www.elcorteingles.es/moda/','Grandes almacenes'],['Sfera','https://www.sfera.es','Asequible'],['Uniqlo','https://www.uniqlo.com/es/es/','Básicos'],['Bimba y Lola','https://www.bimbaylola.com','Bolsos y accesorios'],['Purificación García','https://www.purificaciongarcia.com','Firma española'],['Adolfo Domínguez','https://www.adolfodominguez.com','Firma española'],['Scalpers','https://scalperscompany.com','Hombre y mujer'],['El Ganso','https://www.elganso.com','Casual elegante'],['Ralph Lauren','https://www.ralphlauren.es','Clásico'],['Zalando','https://www.zalando.es','Multimarca'],['Farfetch','https://www.farfetch.com/es/','Lujo'],['Mytheresa','https://www.mytheresa.com/es/es/','Lujo'],['Net-a-Porter','https://www.net-a-porter.com/es-es/','Lujo']];
+$('shops').innerHTML=SHOPS.map(([n,u,t])=>'<a class="shop" href="'+u+'" target="_blank" rel="noopener"><b>'+esc(n)+'</b><span>'+esc(t)+'</span></a>').join('');
+$('lslot').innerHTML='<option value="auto">Detectar automáticamente</option>'+SLOTS.map(([k,l])=>'<option value="'+k+'">'+esc(l)+'</option>').join('');
+function guessSlot(t){t=norm(t||'');
+ if(/vestido|mono|traje|esmoquin|jumpsuit|dress|suit/.test(t))return'vestido';
+ if(/abrigo|chaqueta|blazer|americana|gabardina|cazadora|parka|plumifero|trench|cardigan|coat|jacket/.test(t))return'abrigo';
+ if(/zapat|bota|sandalia|mocasin|botin|salon|sneaker|deportiva|shoe|boot/.test(t))return'calzado';
+ if(/bolso|gafa|cinturon|collar|panuelo|reloj|sombrero|corbata|pendiente|bufanda|cartera|bag|belt/.test(t))return'accesorio';
+ if(/pantalon|vaquero|jean|falda|short|bermuda|legging|trouser|skirt/.test(t))return'abajo';
+ if(/camis|blusa|jersey|top|sudadera|polo|chaleco|body|punto|shirt|sweater/.test(t))return'arriba';
+ return'';}
+function shrinkData(u,max){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.86))};im.onerror=rej;im.src=u})}
+let pending=null;
+function addOwn(slot,piece){
+ const own=Object.entries(outfit).filter(([s,p])=>p.img&&s!==slot).length;
+ if(own>=3){$('lmsg').textContent='Máximo 3 prendas con foto por look. Quita alguna antes de añadir otra.';return false}
+ setPiece(slot,piece);$('lmsg').textContent='Añadida: '+piece.n+'.';
+ if($('autolook').checked){if(body)makeLook();else $('lmsg').textContent+=' Haz la foto de cuerpo para crear el look.'}
+ else $('lmsg').textContent+=' Pulsa «Crear el look» cuando tengas el outfit listo.';
+ return true;
+}
+async function addFromLink(){
+ const url=$('lurl').value.trim();if(!url){$('lmsg').textContent='Pega el enlace de la prenda o su foto.';return}
+ if(!/^https:\/\//i.test(url)){$('lmsg').textContent='El enlace debe empezar por https://';return}
+ if(!$('code').value.trim()){$('lmsg').textContent='Escribe el código del salón en Preferencias (pestaña Peinado).';return}
+ const b=$('ladd');b.disabled=true;b.textContent='Leyendo la tienda…';$('lmsg').textContent='';
+ try{
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','x-salon-code':$('code').value.trim()},body:JSON.stringify({tipo:'prenda',url})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.img)throw new Error(d.error||('Error '+r.status));
+  if(!/^data:image\/(png|jpeg|webp);base64,/.test(d.img))throw new Error('Foto no válida');
+  const img2=await shrinkData(d.img,768);
+  let slot=$('lslot').value;if(slot==='auto')slot=guessSlot(d.n+' '+url)||'arriba';
+  if(addOwn(slot,{n:String(d.n||'Prenda').slice(0,70),d:'de '+(d.tienda||'la tienda'),img:img2,src:url}))$('lurl').value='';
+ }catch(e){$('lmsg').textContent=e.message||'No se pudo leer la tienda.'}
+ b.disabled=false;b.textContent='Añadir al look';
+}
+$('ladd').addEventListener('click',()=>{if(pending&&!$('lurl').value.trim()){usePending();return}addFromLink()});
+$('lurl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addFromLink()}});
+function usePending(){
+ const slot=$('lslot').value;
+ if(slot==='auto'){$('lmsg').textContent='¿Qué prenda es? Elige el tipo de prenda y se añadirá.';return}
+ const p=pending;pending=null;$('pastebox').innerHTML='Foto pegada y añadida. Puedes pegar otra.';
+ addOwn(slot,{n:'Prenda de la tienda ('+SLOTN[slot].toLowerCase()+')',d:'',img:p});
+}
+$('lslot').addEventListener('change',()=>{if(pending)usePending()});
+async function onPaste(e){
+ const cd=e.clipboardData;if(!cd)return;
+ const file=[...cd.items].map(i=>i.kind==='file'&&i.type.startsWith('image/')?i.getAsFile():null).find(Boolean);
+ if(file){e.preventDefault();pending=(await shrink(file,768)).url;$('pastebox').innerHTML='<img src="'+esc(pending)+'" alt="Prenda pegada" style="max-height:120px;border-radius:10px">';usePending();return}
+ const txt=(cd.getData('text')||'').trim();
+ if(/^https:\/\//i.test(txt)){e.preventDefault();$('lurl').value=txt;addFromLink();return}
+ if(e.currentTarget===$('pastebox')){e.preventDefault();$('lmsg').textContent='Copia la foto de la prenda (mantén pulsada la imagen en la tienda → Copiar) o su enlace, y pégalo aquí.'}
+}
+$('pastebox').addEventListener('paste',e=>{e.stopPropagation();onPaste(e)});
+document.addEventListener('paste',e=>{if(tab==='moda'&&!/INPUT|TEXTAREA/.test(e.target.tagName))onPaste(e)});
 
 function demo(){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750"><defs><radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#2b2423"/><stop offset="1" stop-color="#100d0d"/></radialGradient><linearGradient id="hr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2b28"/><stop offset="1" stop-color="#1a1414"/></linearGradient><radialGradient id="sk" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#e8d3c4"/><stop offset="1" stop-color="#c9a894"/></radialGradient></defs><rect width="600" height="750" fill="url(#bg)"/><path d="M300 112C178 112 112 205 116 350c3 115-18 215-60 300 60 30 120 40 160 30 20-110 10-200 16-300 4-70 30-110 68-140 38 30 64 70 68 140 6 100-4 190 16 300 40 10 100 0 160-30-42-85-63-185-60-300 4-145-62-238-184-238z" fill="url(#hr)"/><path d="M262 612c0 40-4 70-6 92M338 612c0 40 4 70 6 92" stroke="#c9a894" stroke-width="58" fill="none" stroke-linecap="round" opacity=".0"/><path d="M258 600v104c-50 10-110 26-160 46h404c-50-20-110-36-160-46V600z" fill="#c9a894"/><path d="M180 750c30-30 70-44 120-44s90 14 120 44" fill="#1d1717"/><path d="M300 185c95 0 152 85 152 190 0 95-42 185-100 230-22 17-37 23-52 23s-30-6-52-23c-58-45-100-135-100-230 0-105 57-190 152-190z" fill="url(#sk)"/><path d="M300 118c-70 4-128 60-140 150 30-48 80-78 140-82 60 4 110 34 140 82-12-90-70-146-140-150z" fill="url(#hr)"/><g fill="none" stroke="#6b4a42" stroke-linecap="round"><path d="M215 342q33-16 66-4" stroke-width="4"/><path d="M319 338q33-12 66 4" stroke-width="4"/><path d="M226 380q24 12 50 0M324 380q26 12 50 0" stroke-width="3"/><path d="M232 386l-4 7M246 390l-2 8M262 388l1 8M338 388l-1 8M354 390l2 8M368 386l4 7" stroke-width="1.6"/><path d="M300 400q-10 48-6 66 6 8 18 2" stroke="#a8806f" stroke-width="2.4"/></g><path d="M262 528q20-12 38-4 18-8 38 4-38 26-76 0z" fill="#b5707d"/><path d="M262 528q38 6 76 0" stroke="#8e4f60" stroke-width="1.6" fill="none"/><circle cx="152" cy="440" r="5" fill="#d8b98a"/><circle cx="448" cy="440" r="5" fill="#d8b98a"/><path d="M300 118c-4 30-6 50-4 70" stroke="#4b3833" stroke-width="2" fill="none"/></svg>';

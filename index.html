@@ -155,7 +155,7 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 .shop:hover{border-color:var(--ink)}
 .shop b{display:block;font:600 20px "Cormorant Garamond",Georgia,serif}
 .shop span{font-size:12px;color:var(--mute)}
-.pgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
+.pgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 @media(max-width:600px){.pgrid2{grid-template-columns:minmax(0,1fr)}}
 .paste{border:1px dashed var(--mute);border-radius:14px;padding:14px;min-height:64px;color:var(--mute);margin:12px 0;font-size:14px;outline:none}
 .paste:focus{border-color:var(--acc);color:var(--ink)}
@@ -263,6 +263,7 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
     <div class="card addbox">
       <div class="pgrid2">
         <label class="f">Tipo de prenda<select id="lslot"></select></label>
+        <label class="f" id="code2wrap">Código del salón<input class="inp" id="code2" type="password" autocomplete="off" placeholder="Una sola vez"></label>
         <label class="f">Enlace del producto<input class="inp" id="lurl" type="url" inputmode="url" autocomplete="off" placeholder="Pega aquí el enlace de la prenda"></label>
       </div>
       <div class="paste" id="pastebox" contenteditable="true" role="textbox" aria-label="Pega aquí la foto de la prenda">O mantén pulsado aquí y elige <b>Pegar</b> para poner la foto que hayas copiado en la tienda.</div>
@@ -747,7 +748,7 @@ $('tab-moda').addEventListener('click',e=>{
 function lookWhy(){
  if(!body)return'Primero haz la foto de cuerpo del cliente.';
  if(!Object.keys(outfit).length)return'Elige al menos una prenda.';
- if(!$('code').value.trim())return'Escribe el código del salón en Preferencias (pestaña Peinado).';
+ if(!$('code').value.trim())return'Escribe el código del salón en su recuadro (sección Tiendas o Preferencias).';
  return'';
 }
 function makeLook(){
@@ -809,7 +810,7 @@ function addOwn(slot,piece){
 async function addFromLink(){
  const url=$('lurl').value.trim();if(!url){$('lmsg').textContent='Pega el enlace de la prenda o su foto.';return}
  if(!/^https:\/\//i.test(url)){$('lmsg').textContent='El enlace debe empezar por https://';return}
- if(!$('code').value.trim()){$('lmsg').textContent='Escribe el código del salón en Preferencias (pestaña Peinado).';return}
+ if(!$('code').value.trim()){$('lmsg').textContent='Escribe el código del salón en su recuadro (sección Tiendas o Preferencias).';return}
  const b=$('ladd');b.disabled=true;b.textContent='Leyendo la tienda…';$('lmsg').textContent='';
  try{
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','x-salon-code':$('code').value.trim()},body:JSON.stringify({tipo:'prenda',url})});
@@ -842,6 +843,10 @@ async function onPaste(e){
 $('pastebox').addEventListener('paste',e=>{e.stopPropagation();onPaste(e)});
 document.addEventListener('paste',e=>{if(tab==='moda'&&!/INPUT|TEXTAREA/.test(e.target.tagName))onPaste(e)});
 
+function syncCode(v){$('code').value=v;$('code2').value=v;store('salonCode',v);$('code2wrap').hidden=!!v&&document.activeElement!==$('code2')}
+$('code2').addEventListener('change',()=>syncCode($('code2').value.trim()));
+$('code').addEventListener('change',()=>syncCode($('code').value.trim()));
+syncCode($('code').value.trim());
 function demo(){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750"><defs><radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#2b2423"/><stop offset="1" stop-color="#100d0d"/></radialGradient><linearGradient id="hr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2b28"/><stop offset="1" stop-color="#1a1414"/></linearGradient><radialGradient id="sk" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#e8d3c4"/><stop offset="1" stop-color="#c9a894"/></radialGradient></defs><rect width="600" height="750" fill="url(#bg)"/><path d="M300 112C178 112 112 205 116 350c3 115-18 215-60 300 60 30 120 40 160 30 20-110 10-200 16-300 4-70 30-110 68-140 38 30 64 70 68 140 6 100-4 190 16 300 40 10 100 0 160-30-42-85-63-185-60-300 4-145-62-238-184-238z" fill="url(#hr)"/><path d="M262 612c0 40-4 70-6 92M338 612c0 40 4 70 6 92" stroke="#c9a894" stroke-width="58" fill="none" stroke-linecap="round" opacity=".0"/><path d="M258 600v104c-50 10-110 26-160 46h404c-50-20-110-36-160-46V600z" fill="#c9a894"/><path d="M180 750c30-30 70-44 120-44s90 14 120 44" fill="#1d1717"/><path d="M300 185c95 0 152 85 152 190 0 95-42 185-100 230-22 17-37 23-52 23s-30-6-52-23c-58-45-100-135-100-230 0-105 57-190 152-190z" fill="url(#sk)"/><path d="M300 118c-70 4-128 60-140 150 30-48 80-78 140-82 60 4 110 34 140 82-12-90-70-146-140-150z" fill="url(#hr)"/><g fill="none" stroke="#6b4a42" stroke-linecap="round"><path d="M215 342q33-16 66-4" stroke-width="4"/><path d="M319 338q33-12 66 4" stroke-width="4"/><path d="M226 380q24 12 50 0M324 380q26 12 50 0" stroke-width="3"/><path d="M232 386l-4 7M246 390l-2 8M262 388l1 8M338 388l-1 8M354 390l2 8M368 386l4 7" stroke-width="1.6"/><path d="M300 400q-10 48-6 66 6 8 18 2" stroke="#a8806f" stroke-width="2.4"/></g><path d="M262 528q20-12 38-4 18-8 38 4-38 26-76 0z" fill="#b5707d"/><path d="M262 528q38 6 76 0" stroke="#8e4f60" stroke-width="1.6" fill="none"/><circle cx="152" cy="440" r="5" fill="#d8b98a"/><circle cx="448" cy="440" r="5" fill="#d8b98a"/><path d="M300 118c-4 30-6 50-4 70" stroke="#4b3833" stroke-width="2" fill="none"/></svg>';
  resetClient();img={url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),w:600,h:750};

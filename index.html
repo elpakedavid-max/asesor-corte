@@ -164,6 +164,9 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 .chk{display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
 .slot a.note{margin-left:6px;color:var(--acc)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 14px;font-size:13px;min-height:40px}
+.chip b{font-weight:600}
+.linkbtn{background:none;border:0;color:var(--acc);font:600 12px Manrope,sans-serif;min-height:28px;padding:2px 8px;cursor:pointer}
 .cligrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:10px}
 .cc{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:84px;font:inherit;justify-content:stretch;cursor:pointer}
 .cc:hover{border-color:var(--ink)}
@@ -193,6 +196,7 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
     <div class="tools">
       <div class="seg tabs" role="group" aria-label="Apartado"><button type="button" data-tab="pelo" aria-pressed="true">Peinado</button><button type="button" data-tab="moda" aria-pressed="false">Moda</button><button type="button" data-tab="clientes" aria-pressed="false">Clientes</button></div>
       <div class="seg" id="modeseg" role="group" aria-label="Modo"><button type="button" data-mode="auto" aria-pressed="true">Automático</button><button type="button" data-mode="manual" aria-pressed="false">Manual</button></div>
+      <span class="chip" id="curchip" hidden></span>
       <button type="button" class="pri" id="savebtn">Guardar cliente</button>
       <button type="button" class="sec" id="new">Nuevo cliente</button>
     </div>
@@ -639,7 +643,7 @@ $('copy').addEventListener('click',async()=>{
  setTimeout(()=>{b.textContent='Copiar resumen para WhatsApp'},2500);
 });
 function resetClient(){pts=[];favs.clear();gen={};stopMsg='';running=false;closeView()}
-$('new').addEventListener('click',()=>{resetClient();resetModa();cur={id:'',token:'',nombre:'',telefono:'',email:'',notas:''};img=null;isDemo=false;autoMsg='';draw();analyse();window.scrollTo({top:0,behavior:'smooth'})});
+$('new').addEventListener('click',()=>{resetClient();resetModa();cur={...EMPTY};savedUrls=new Set();updChip();img=null;isDemo=false;autoMsg='';draw();analyse();window.scrollTo({top:0,behavior:'smooth'})});
 
 /* ---------- detección automática ---------- */
 async function detect(cv){
@@ -910,7 +914,8 @@ $('code2').addEventListener('change',()=>syncCode($('code2').value.trim()));
 $('code').addEventListener('change',()=>syncCode($('code').value.trim()));
 syncCode($('code').value.trim());
 /* ================= CLIENTES ================= */
-let cur={id:'',token:'',nombre:'',telefono:'',email:'',notas:''},shareCtx=null,cliList=[];
+const EMPTY={id:'',token:'',nombre:'',telefono:'',email:'',notas:'',consent:false};
+let cur={...EMPTY},shareCtx=null,cliList=[],savedUrls=new Set();
 const BASE=location.origin+location.pathname.replace(/[^/]*$/,'');
 async function api(body){
  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','x-salon-code':$('code').value.trim()},body:JSON.stringify(body)});
@@ -924,7 +929,7 @@ function sessionPics(){
  (fc.length?fc:cuts).forEach(c=>out.push({url:c.url,titulo:c.n+(c.col&&c.col!=='natural'?' · '+COLOR_N[c.col]:''),tipo:'corte'}));
  const ls=looks.filter(l=>l.url),fl=ls.filter(l=>l.fav);
  (fl.length?fl:ls).forEach(l=>out.push({url:l.url,titulo:l.title+(l.spec.hair?' · '+l.spec.hair:''),tipo:'look'}));
- return out.slice(0,9);
+ return out.filter(p=>!savedUrls.has(p.url)).slice(0,9);
 }
 function sessionData(pics){
  const ls=looks.filter(l=>l.url),fl=ls.filter(l=>l.fav);
@@ -937,9 +942,9 @@ function openSave(){
  $('sv').hidden=false;document.body.style.overflow='hidden';$('svform').hidden=false;$('svshare').hidden=true;$('sverr').textContent='';
  $('svn').value=cur.nombre;$('svp').value=cur.telefono;$('sve').value=cur.email;$('svnotes').value=cur.notas;
  const pics=sessionPics();
- $('svt').textContent=cur.id?'Actualizar ficha':'Guardar cliente';
- $('svinc').textContent=pics.length?'Se guardarán '+pics.length+' foto'+(pics.length>1?'s':'')+' ('+[...new Set(pics.map(p=>p.tipo==='original'?'foto inicial':p.tipo==='corte'?'cortes':'looks'))].join(', ')+'), el análisis y los favoritos.':'Aún no hay fotos de cortes ni looks: se guardarán solo los datos y el análisis.';
- $('svok').checked=false;$('svok').closest('label').hidden=!pics.length;setTimeout(()=>$('svn').focus(),50);
+ $('svt').textContent=cur.id?'Añadir a la ficha de '+cur.nombre.split(' ')[0]:'Guardar cliente';
+ $('svinc').textContent=pics.length?(cur.id?'Se añadirán ':'Se guardarán ')+pics.length+' foto'+(pics.length>1?'s':'')+(cur.id?' nuevas':'')+' ('+[...new Set(pics.map(p=>p.tipo==='original'?'foto inicial':p.tipo==='corte'?'cortes':'looks'))].join(', ')+'), el análisis y los favoritos.':(cur.id?'No hay fotos nuevas desde la última vez: se actualizarán los datos.':'Aún no hay fotos de cortes ni looks: se guardarán solo los datos y el análisis.');
+ $('svok').checked=cur.consent;$('svok').closest('label').hidden=!pics.length||cur.consent;setTimeout(()=>$('svn').focus(),50);
 }
 function closeDlg(id){$(id).hidden=true;if($('ov').hidden&&$('sv').hidden&&$('cd').hidden)document.body.style.overflow=''}
 $('svx').addEventListener('click',()=>closeDlg('sv'));$('cdx').addEventListener('click',()=>closeDlg('cd'));
@@ -950,12 +955,13 @@ $('svgo').addEventListener('click',async()=>{
  if(!nombre){$('sverr').textContent='Escribe el nombre del cliente.';return}
  if(!$('code').value.trim()){$('sverr').textContent='Falta el código del salón (Preferencias).';return}
  const pics=sessionPics();
- if(pics.length&&!$('svok').checked){$('sverr').textContent='Marca el consentimiento del cliente para guardar sus fotos.';return}
+ if(pics.length&&!$('svok').checked&&!cur.consent){$('sverr').textContent='Marca el consentimiento del cliente para guardar sus fotos.';return}
  b.disabled=true;b.textContent='Guardando…';$('sverr').textContent='';
  try{
   const fotos=[];for(const p of pics)fotos.push({img:await shrinkData(p.url,900)});
-  const d=await api({tipo:'cliente_guardar',cliente:{id:cur.id,nombre,telefono:$('svp').value.trim(),email:$('sve').value.trim(),notas:$('svnotes').value.trim(),consentimiento:$('svok').checked,fotos,datos:sessionData(pics)}});
-  cur={id:d.id,token:d.token,nombre,telefono:$('svp').value.trim(),email:$('sve').value.trim(),notas:$('svnotes').value.trim()};
+  const d=await api({tipo:'cliente_guardar',cliente:{id:cur.id,anadir:!!cur.id,nombre,telefono:$('svp').value.trim(),email:$('sve').value.trim(),notas:$('svnotes').value.trim(),consentimiento:$('svok').checked||cur.consent,fotos,datos:sessionData(pics)}});
+  cur={id:d.id,token:d.token,nombre,telefono:$('svp').value.trim(),email:$('sve').value.trim(),notas:$('svnotes').value.trim(),consent:cur.consent||$('svok').checked};
+  pics.forEach(p=>savedUrls.add(p.url));updChip();
   shareCtx={nombre,telefono:cur.telefono,email:cur.email,token:d.token,pics};
   $('svform').hidden=true;$('svshare').hidden=false;$('svbtns').innerHTML=shareButtons(shareCtx);
   if(tab==='clientes')loadClients();
@@ -983,7 +989,9 @@ document.addEventListener('click',async e=>{
   return;
  }
  if(b.dataset.cli){openClient(b.dataset.cli);return}
- if(b.dataset.delcli){if(b.dataset.sure){b.disabled=true;try{await api({tipo:'cliente_borrar',id:b.dataset.delcli});if(cur.id===b.dataset.delcli)cur={id:'',token:'',nombre:'',telefono:'',email:'',notas:''};closeDlg('cd');loadClients()}catch(err){b.textContent=err.message}}else{b.dataset.sure='1';b.textContent='Pulsa otra vez para borrar'}return}
+ if(b.dataset.contcli&&lastOpened){continueClient(lastOpened);return}
+ if(b.dataset.rmfoto!==undefined){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='¿Seguro? Pulsa otra vez';return}b.disabled=true;try{await api({tipo:'cliente_quitar_foto',id:b.dataset.cid,index:+b.dataset.rmfoto});openClient(b.dataset.cid);loadClients()}catch(err){b.textContent=err.message}return}
+ if(b.dataset.delcli){if(b.dataset.sure){b.disabled=true;try{await api({tipo:'cliente_borrar',id:b.dataset.delcli});if(cur.id===b.dataset.delcli){cur={...EMPTY};updChip()}closeDlg('cd');loadClients()}catch(err){b.textContent=err.message}}else{b.dataset.sure='1';b.textContent='Pulsa otra vez para borrar'}return}
 });
 $('savebtn').addEventListener('click',openSave);
 async function loadClients(){
@@ -995,16 +1003,41 @@ async function loadClients(){
  }catch(e){$('ccount').textContent=e.message}
 }
 let cqT;$('cq').addEventListener('input',()=>{clearTimeout(cqT);cqT=setTimeout(loadClients,300)});
+let lastOpened=null;
+function updChip(){const c=$('curchip');if(!c)return;c.hidden=!cur.id;c.innerHTML=cur.id?'Cliente: <b>'+esc(cur.nombre)+'</b> <button type="button" class="linkbtn" id="chipx" aria-label="Dejar de trabajar con este cliente">✕</button>':''}
+document.addEventListener('click',e=>{if(e.target.id==='chipx'){cur={...EMPTY};savedUrls=new Set();updChip()}});
+function continueClient(c){
+ const d=c.datos||{},meta=d.fotos_meta||[];
+ resetClient();resetModa();demoTok++;
+ cur={id:c.id,token:c.share_token,nombre:c.nombre,telefono:c.telefono||'',email:c.email||'',notas:c.notas||'',consent:!!c.consentimiento};savedUrls=new Set();updChip();
+ if(d.sexo&&$('sex').querySelector('option[value="'+d.sexo+'"]')){$('sex').value=d.sexo;const b=$('fg').querySelector('[data-g="'+d.sexo+'"]');if(b){catG=d.sexo;$('fg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}}
+ (d.favoritos||[]).forEach(x=>{if(CUTS.some(k=>k.n===x.n))favs.add(x.n)});
+ closeDlg('cd');showTab('pelo');
+ const i=meta.findIndex(m=>m.tipo==='original'),u=i>=0?(c.urls||[])[i]:'';
+ if(u)loadFromUrl(u);else{img=null;isDemo=false;pts=[];autoMsg='';draw();analyse();$('step').innerHTML='Trabajando con <b>'+esc(c.nombre)+'</b>. Haz una foto nueva para probar peinados.'}
+}
+function loadFromUrl(u){
+ img=null;isDemo=false;pts=[];autoMsg='';draw();analyse();$('step').innerHTML='Cargando la foto de la ficha…';
+ const im=new Image();im.crossOrigin='anonymous';
+ im.onload=async()=>{
+  try{const k=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+   img={url:cv.toDataURL('image/jpeg',.88),w:cv.width,h:cv.height};savedUrls.add(img.url);autoMsg='Foto de la ficha. Analizando el rostro…';draw();analyse();
+   try{pts=await detect(cv);autoMsg='Rostro detectado.'}catch(_){autoMsg='Marca el rostro a mano.'}draw();analyse();
+  }catch(_){$('step').innerHTML='No se pudo usar la foto de la ficha: haz una nueva.'}
+ };
+ im.onerror=()=>{$('step').innerHTML='No se pudo cargar la foto de la ficha: haz una nueva.'};
+ im.src=u;
+}
 async function openClient(id){
  $('cd').hidden=false;document.body.style.overflow='hidden';$('cdt').textContent='Cargando…';$('cdk').textContent='';$('cdbody').innerHTML='';
  try{
   const c=await api({tipo:'cliente_abrir',id}),d=c.datos||{},meta=d.fotos_meta||[];
   shareCtx={nombre:c.nombre,telefono:c.telefono,email:c.email,token:c.share_token,pics:(c.urls||[]).map((u,i)=>({url:u,tipo:(meta[i]||{}).tipo||'look'}))};
-  $('cdt').textContent=c.nombre;$('cdk').textContent='Ficha · '+new Date(c.updated_at).toLocaleDateString('es-ES');
+  lastOpened=c;$('cdt').textContent=c.nombre;$('cdk').textContent='Ficha · '+new Date(c.updated_at).toLocaleDateString('es-ES');
   const list=(t,a)=>a&&a.length?'<h4 style="margin:14px 0 4px">'+t+'</h4><p style="margin:0;font-size:14px">'+a.map(x=>esc(x.n)).join(' · ')+'</p>':'';
   $('cdbody').innerHTML='<dl class="kv">'+(c.telefono?'<dt>Teléfono</dt><dd>'+esc(c.telefono)+'</dd>':'')+(c.email?'<dt>Email</dt><dd>'+esc(c.email)+'</dd>':'')+(d.forma?'<dt>Rostro</dt><dd>'+esc(cap(d.forma))+'</dd>':'')+(c.notas?'<dt>Notas</dt><dd>'+esc(c.notas)+'</dd>':'')+'</dl>'+
-   '<div class="share">'+shareButtons(shareCtx)+'</div>'+
-   ((c.urls||[]).length?'<div class="gal">'+c.urls.map((u,i)=>'<figure><img src="'+esc(u)+'" alt="'+esc((meta[i]||{}).titulo||'')+'" loading="lazy"><figcaption>'+esc((meta[i]||{}).titulo||'')+'</figcaption></figure>').join('')+'</div>':'')+
+   '<div class="btns" style="margin-bottom:10px"><button type="button" class="pri" data-contcli="'+esc(c.id)+'">Seguir con este cliente</button></div><div class="share">'+shareButtons(shareCtx)+'</div>'+
+   ((c.urls||[]).length?'<div class="gal">'+c.urls.map((u,i)=>'<figure><img src="'+esc(u)+'" alt="'+esc((meta[i]||{}).titulo||'')+'" loading="lazy"><figcaption>'+esc((meta[i]||{}).titulo||'')+' <button type="button" class="linkbtn" data-rmfoto="'+i+'" data-cid="'+esc(c.id)+'">Quitar</button></figcaption></figure>').join('')+'</div>':'')+
    list('Cortes que le gustaron',d.favoritos)+list('Recomendados para su rostro',d.recomendados)+
    ((d.looks||[]).length?'<h4 style="margin:14px 0 4px">Looks</h4>'+d.looks.map(l=>'<p style="margin:0 0 6px;font-size:14px"><b>'+esc(l.title)+':</b> '+l.items.map(x=>esc(x.n)).join(', ')+(l.hair?' · peinado '+esc(l.hair):'')+'</p>').join(''):'')+
    '<div class="btns" style="margin-top:18px;justify-content:space-between"><span class="note">'+(c.consentimiento?'Consentimiento para guardar fotos: sí':'')+'</span><button type="button" class="sec" data-delcli="'+esc(c.id)+'">Borrar ficha</button></div>';

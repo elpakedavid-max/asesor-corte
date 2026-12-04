@@ -162,6 +162,22 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 .chk{display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
 .slot a.note{margin-left:6px;color:var(--acc)}
+.cligrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:10px}
+.cc{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:84px;font:inherit;justify-content:stretch;cursor:pointer}
+.cc:hover{border-color:var(--ink)}
+.cc .av{width:60px;height:72px;border-radius:12px;background:var(--panel);display:grid;place-items:center;overflow:hidden;font:600 22px "Cormorant Garamond",serif;color:var(--acc)}
+.cc .av img{width:100%;height:100%;object-fit:cover}
+.cc b{display:block;font:600 21px "Cormorant Garamond",Georgia,serif;line-height:1.1}
+.cc span{display:block;font-size:13px;color:var(--mute)}
+.share{display:flex;flex-wrap:wrap;gap:8px}
+.share a,.share button{text-decoration:none}
+.share .wa{background:#1f7a4d;color:#fff}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin:14px 0}
+.gal figure{margin:0}
+.gal img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;background:var(--panel)}
+.gal figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+.kv{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 12px;font-size:14px;margin:6px 0 12px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
 .sum{width:100%;min-height:150px;margin-top:10px;font:14px/1.5 Manrope,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;display:none}
 </style>
 </head>
@@ -173,8 +189,9 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
       <div><h1>Asesor de estilo</h1><span>Análisis facial y prueba virtual de cortes</span></div>
     </div>
     <div class="tools">
-      <div class="seg tabs" role="group" aria-label="Apartado"><button type="button" data-tab="pelo" aria-pressed="true">Peinado</button><button type="button" data-tab="moda" aria-pressed="false">Moda</button></div>
+      <div class="seg tabs" role="group" aria-label="Apartado"><button type="button" data-tab="pelo" aria-pressed="true">Peinado</button><button type="button" data-tab="moda" aria-pressed="false">Moda</button><button type="button" data-tab="clientes" aria-pressed="false">Clientes</button></div>
       <div class="seg" id="modeseg" role="group" aria-label="Modo"><button type="button" data-mode="auto" aria-pressed="true">Automático</button><button type="button" data-mode="manual" aria-pressed="false">Manual</button></div>
+      <button type="button" class="pri" id="savebtn">Guardar cliente</button>
       <button type="button" class="sec" id="new">Nuevo cliente</button>
     </div>
   </div>
@@ -289,9 +306,45 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
     <div class="catgrid" id="ggrid"></div>
   </section>
 </div>
-  <footer class="foot">Las fotos se analizan en este dispositivo. Solo se envían a la IA cuando se genera una prueba virtual y no se guardan en la app.</footer>
+<div id="tab-clientes" hidden>
+  <section class="sect" style="padding-top:28px" aria-labelledby="clh2">
+    <div class="shead"><div><h2 id="clh2">Clientes</h2><p>Fichas guardadas con su análisis, sus cortes y sus looks, listas para reenviar.</p></div><div class="btns"><button type="button" class="pri" data-savecli="1">Guardar el cliente actual</button></div></div>
+    <label class="f" id="code3wrap" style="max-width:320px;margin-bottom:10px">Código del salón<input class="inp" id="code3" type="password" autocomplete="off" placeholder="Una sola vez"></label>
+    <input class="inp" id="cq" type="search" placeholder="Buscar por nombre, teléfono o email" aria-label="Buscar cliente" style="max-width:460px;border-radius:999px;padding:0 18px">
+    <p class="note" id="ccount"></p>
+    <div class="cligrid" id="cgrid"></div>
+  </section>
+</div>
+  <footer class="foot">Las fotos se analizan en este dispositivo. Solo se envían a la IA al generar una prueba virtual, y solo se guardan en la ficha del cliente si él lo autoriza.</footer>
 </main>
 
+<div class="ov" id="sv" hidden role="dialog" aria-modal="true" aria-labelledby="svt">
+  <div class="ovbox">
+    <div class="ovh"><div><p class="kicker">Ficha del cliente</p><h3 id="svt">Guardar cliente</h3></div><button type="button" class="sec" id="svx">Cerrar</button></div>
+    <div id="svform">
+      <div class="pgrid">
+        <label class="f">Nombre y apellidos *<input class="inp" id="svn" autocomplete="off"></label>
+        <label class="f">Teléfono (WhatsApp)<input class="inp" id="svp" type="tel" inputmode="tel" autocomplete="off" placeholder="600 123 456"></label>
+        <label class="f" style="grid-column:1/-1">Email<input class="inp" id="sve" type="email" inputmode="email" autocomplete="off"></label>
+        <label class="f" style="grid-column:1/-1">Notas<textarea class="inp" id="svnotes" rows="2" style="padding:10px 12px;min-height:70px"></textarea></label>
+      </div>
+      <p class="note" id="svinc" style="margin:12px 0 0"></p>
+      <label class="chk" style="align-items:flex-start;margin-top:8px"><input type="checkbox" id="svok" style="margin-top:3px"> <span>El cliente acepta que el salón guarde sus fotos y su asesoría para enviársela. Puede pedir que se borren cuando quiera.</span></label>
+      <div class="btns" style="margin-top:12px"><button type="button" class="pri" id="svgo">Guardar ficha</button></div>
+      <p class="err" id="sverr" aria-live="polite"></p>
+    </div>
+    <div id="svshare" hidden>
+      <p style="margin:0 0 12px"><b>Ficha guardada.</b> Envíasela al cliente:</p>
+      <div class="share" id="svbtns"></div>
+    </div>
+  </div>
+</div>
+<div class="ov" id="cd" hidden role="dialog" aria-modal="true" aria-labelledby="cdt">
+  <div class="ovbox" style="width:min(760px,100%)">
+    <div class="ovh"><div><p class="kicker" id="cdk"></p><h3 id="cdt"></h3></div><button type="button" class="sec" id="cdx">Cerrar</button></div>
+    <div id="cdbody"></div>
+  </div>
+</div>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovt">
   <div class="ovbox">
     <div class="ovh"><div><p class="kicker" id="ovk"></p><h3 id="ovt"></h3></div><button type="button" class="sec" id="ovx">Cerrar</button></div>
@@ -580,7 +633,7 @@ $('copy').addEventListener('click',async()=>{
  setTimeout(()=>{b.textContent='Copiar resumen para WhatsApp'},2500);
 });
 function resetClient(){pts=[];favs.clear();gen={};stopMsg='';running=false;closeView()}
-$('new').addEventListener('click',()=>{resetClient();resetModa();img=null;isDemo=false;autoMsg='';draw();analyse();window.scrollTo({top:0,behavior:'smooth'})});
+$('new').addEventListener('click',()=>{resetClient();resetModa();cur={id:'',token:'',nombre:'',telefono:'',email:'',notas:''};img=null;isDemo=false;autoMsg='';draw();analyse();window.scrollTo({top:0,behavior:'smooth'})});
 
 /* ---------- detección automática ---------- */
 async function detect(cv){
@@ -780,7 +833,7 @@ function renderLookView(){
  else cmp.innerHTML='<img src="'+esc(b.url)+'" alt="" style="opacity:.35"><div class="wait">'+esc(L.busy?'Vistiendo al cliente… suele tardar unos segundos.':L.err||'')+'</div>';
  $('ovfav').textContent=L.fav?'Le gusta ✓':'Le gusta';$('ovfav').className='sec'+(L.fav?' fav':'');$('ovregen').disabled=!!L.busy;
 }
-function showTab(t){tab=t;$('tab-pelo').hidden=t!=='pelo';$('tab-moda').hidden=t!=='moda';$('modeseg').hidden=t!=='pelo';document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab===t));try{history.replaceState(null,'',t==='moda'?'#moda':'#peinado')}catch(_){};if(t==='moda')renderModa();window.scrollTo({top:0})}
+function showTab(t){tab=t;['pelo','moda','clientes'].forEach(x=>{$('tab-'+x).hidden=t!==x});$('modeseg').hidden=t!=='pelo';document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab===t));try{history.replaceState(null,'','#'+(t==='pelo'?'peinado':t))}catch(_){};if(t==='moda')renderModa();if(t==='clientes')loadClients();window.scrollTo({top:0})}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 $('sex').addEventListener('change',()=>{renderHairSel();renderGar()});
 function resetModa(){body=null;outfit={};looks=[];occ='';$('lookerr').textContent='';renderModa()}
@@ -843,10 +896,113 @@ async function onPaste(e){
 $('pastebox').addEventListener('paste',e=>{e.stopPropagation();onPaste(e)});
 document.addEventListener('paste',e=>{if(tab==='moda'&&!/INPUT|TEXTAREA/.test(e.target.tagName))onPaste(e)});
 
-function syncCode(v){$('code').value=v;$('code2').value=v;store('salonCode',v);$('code2wrap').hidden=!!v&&document.activeElement!==$('code2')}
+function syncCode(v){$('code').value=v;$('code2').value=v;$('code3').value=v;store('salonCode',v);$('code2wrap').hidden=!!v&&document.activeElement!==$('code2');$('code3wrap').hidden=!!v}
+$('code3').addEventListener('change',()=>{syncCode($('code3').value.trim());if(tab==='clientes')loadClients()});
 $('code2').addEventListener('change',()=>syncCode($('code2').value.trim()));
 $('code').addEventListener('change',()=>syncCode($('code').value.trim()));
 syncCode($('code').value.trim());
+/* ================= CLIENTES ================= */
+let cur={id:'',token:'',nombre:'',telefono:'',email:'',notas:''},shareCtx=null,cliList=[];
+const BASE=location.origin+location.pathname.replace(/[^/]*$/,'');
+async function api(body){
+ const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','x-salon-code':$('code').value.trim()},body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('Error '+r.status));return d;
+}
+function sessionPics(){
+ const out=[];
+ if(img&&!isDemo)out.push({url:img.url,titulo:'Foto inicial',tipo:'original'});
+ const cuts=Object.entries(gen).filter(([k,v])=>v&&v.url).map(([k,v])=>({n:k.split('|')[0],col:k.split('|')[1],url:v.url}));
+ const fc=cuts.filter(c=>favs.has(c.n));
+ (fc.length?fc:cuts).forEach(c=>out.push({url:c.url,titulo:c.n+(c.col&&c.col!=='natural'?' · '+COLOR_N[c.col]:''),tipo:'corte'}));
+ const ls=looks.filter(l=>l.url),fl=ls.filter(l=>l.fav);
+ (fl.length?fl:ls).forEach(l=>out.push({url:l.url,titulo:l.title+(l.spec.hair?' · '+l.spec.hair:''),tipo:'look'}));
+ return out.slice(0,9);
+}
+function sessionData(pics){
+ const ls=looks.filter(l=>l.url),fl=ls.filter(l=>l.fav);
+ return{fecha:new Date().toLocaleDateString('es-ES'),sexo:$('sex').value,forma:last&&!isDemo?last.r.best:'',formaTexto:last&&!isDemo?SHAPES[last.r.best].t:'',
+  recomendados:!isDemo?top5.map(c=>({n:c.n,d:c.d})):[],favoritos:CUTS.filter(c=>favs.has(c.n)).map(c=>({n:c.n,d:c.d})),
+  looks:(fl.length?fl:ls).map(l=>({title:l.title,hair:l.spec.hair||'',items:l.spec.items.map(x=>({slot:x.slot,n:x.n,d:x.d||'',src:x.src||''}))})),
+  fotos_meta:pics.map(p=>({titulo:p.titulo,tipo:p.tipo}))};
+}
+function openSave(){
+ $('sv').hidden=false;document.body.style.overflow='hidden';$('svform').hidden=false;$('svshare').hidden=true;$('sverr').textContent='';
+ $('svn').value=cur.nombre;$('svp').value=cur.telefono;$('sve').value=cur.email;$('svnotes').value=cur.notas;
+ const pics=sessionPics();
+ $('svt').textContent=cur.id?'Actualizar ficha':'Guardar cliente';
+ $('svinc').textContent=pics.length?'Se guardarán '+pics.length+' foto'+(pics.length>1?'s':'')+' ('+[...new Set(pics.map(p=>p.tipo==='original'?'foto inicial':p.tipo==='corte'?'cortes':'looks'))].join(', ')+'), el análisis y los favoritos.':'Aún no hay fotos de cortes ni looks: se guardarán solo los datos y el análisis.';
+ $('svok').checked=false;$('svok').closest('label').hidden=!pics.length;setTimeout(()=>$('svn').focus(),50);
+}
+function closeDlg(id){$(id).hidden=true;if($('ov').hidden&&$('sv').hidden&&$('cd').hidden)document.body.style.overflow=''}
+$('svx').addEventListener('click',()=>closeDlg('sv'));$('cdx').addEventListener('click',()=>closeDlg('cd'));
+['sv','cd'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))closeDlg(id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('sv').hidden)closeDlg('sv');else if(!$('cd').hidden)closeDlg('cd')}});
+$('svgo').addEventListener('click',async()=>{
+ const nombre=$('svn').value.trim(),b=$('svgo');
+ if(!nombre){$('sverr').textContent='Escribe el nombre del cliente.';return}
+ if(!$('code').value.trim()){$('sverr').textContent='Falta el código del salón (Preferencias).';return}
+ const pics=sessionPics();
+ if(pics.length&&!$('svok').checked){$('sverr').textContent='Marca el consentimiento del cliente para guardar sus fotos.';return}
+ b.disabled=true;b.textContent='Guardando…';$('sverr').textContent='';
+ try{
+  const fotos=[];for(const p of pics)fotos.push({img:await shrinkData(p.url,900)});
+  const d=await api({tipo:'cliente_guardar',cliente:{id:cur.id,nombre,telefono:$('svp').value.trim(),email:$('sve').value.trim(),notas:$('svnotes').value.trim(),consentimiento:$('svok').checked,fotos,datos:sessionData(pics)}});
+  cur={id:d.id,token:d.token,nombre,telefono:$('svp').value.trim(),email:$('sve').value.trim(),notas:$('svnotes').value.trim()};
+  shareCtx={nombre,telefono:cur.telefono,email:cur.email,token:d.token,pics};
+  $('svform').hidden=true;$('svshare').hidden=false;$('svbtns').innerHTML=shareButtons(shareCtx);
+  if(tab==='clientes')loadClients();
+ }catch(e){$('sverr').textContent=e.message||'No se pudo guardar.'}
+ b.disabled=false;b.textContent='Guardar ficha';
+});
+function fichaUrl(t){return BASE+'ficha.html#'+t}
+function msgFor(c){return'Hola '+c.nombre.split(' ')[0]+', aquí tienes tu asesoría de estilo con los cortes y looks que vimos en el salón: '+fichaUrl(c.token)}
+function waNum(t){let d=String(t||'').replace(/\D/g,'');if(d.length===9&&/^[6789]/.test(d))d='34'+d;return d}
+function shareButtons(c){
+ const m=msgFor(c),wa='https://wa.me/'+waNum(c.telefono)+'?text='+encodeURIComponent(m);
+ const mail='mailto:'+encodeURIComponent(c.email||'')+'?subject='+encodeURIComponent('Tu asesoría de estilo')+'&body='+encodeURIComponent(m+'\n\nUn saludo.');
+ return'<a class="btn wa" href="'+esc(wa)+'" target="_blank" rel="noopener">WhatsApp</a><a class="btn sec" href="'+esc(mail)+'">Email</a>'+(navigator.share?'<button type="button" class="sec" data-nshare="1">Compartir…</button>':'')+'<button type="button" class="sec" data-copylink="1">Copiar enlace</button><a class="btn sec" href="'+esc(fichaUrl(c.token))+'" target="_blank" rel="noopener">Ver ficha</a>';
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.savecli){openSave();return}
+ if(b.dataset.copylink&&shareCtx){try{await navigator.clipboard.writeText(fichaUrl(shareCtx.token));b.textContent='Copiado ✓'}catch(_){b.textContent=fichaUrl(shareCtx.token)}setTimeout(()=>{b.textContent='Copiar enlace'},2500);return}
+ if(b.dataset.nshare&&shareCtx){
+  const data={title:'Tu asesoría de estilo',text:msgFor(shareCtx),url:fichaUrl(shareCtx.token)};
+  try{
+   if(shareCtx.pics&&shareCtx.pics.length){const files=await Promise.all(shareCtx.pics.filter(p=>p.tipo!=='original').slice(0,4).map(async(p,i)=>{const bl=await (await fetch(p.url)).blob();return new File([bl],'estilo-'+(i+1)+'.'+(bl.type.split('/')[1]||'jpg'),{type:bl.type})}));if(files.length&&navigator.canShare&&navigator.canShare({files}))data.files=files}
+   await navigator.share(data);
+  }catch(_){}
+  return;
+ }
+ if(b.dataset.cli){openClient(b.dataset.cli);return}
+ if(b.dataset.delcli){if(b.dataset.sure){b.disabled=true;try{await api({tipo:'cliente_borrar',id:b.dataset.delcli});if(cur.id===b.dataset.delcli)cur={id:'',token:'',nombre:'',telefono:'',email:'',notas:''};closeDlg('cd');loadClients()}catch(err){b.textContent=err.message}}else{b.dataset.sure='1';b.textContent='Pulsa otra vez para borrar'}return}
+});
+$('savebtn').addEventListener('click',openSave);
+async function loadClients(){
+ if(!$('code').value.trim()){$('ccount').textContent='Escribe el código del salón para ver los clientes.';$('cgrid').innerHTML='';return}
+ $('ccount').textContent='Cargando…';
+ try{const d=await api({tipo:'clientes_listar',q:$('cq').value.trim()});cliList=d.clientes||[];
+  $('ccount').textContent=cliList.length?cliList.length+(cliList.length===1?' cliente':' clientes'):'Todavía no hay clientes guardados. Usa «Guardar cliente» arriba.';
+  $('cgrid').innerHTML=cliList.map(c=>'<button type="button" class="cc" data-cli="'+esc(c.id)+'"><span class="av">'+(c.thumb?'<img src="'+esc(c.thumb)+'" alt="">':esc((c.nombre||'?').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()))+'</span><span><b>'+esc(c.nombre)+'</b><span>'+esc([c.telefono,c.email].filter(Boolean).join(' · ')||'Sin contacto')+'</span><span>'+esc(new Date(c.updated_at).toLocaleDateString('es-ES'))+(c.forma?' · rostro '+esc(c.forma):'')+(c.fotos?' · '+c.fotos+' fotos':'')+'</span></span></button>').join('');
+ }catch(e){$('ccount').textContent=e.message}
+}
+let cqT;$('cq').addEventListener('input',()=>{clearTimeout(cqT);cqT=setTimeout(loadClients,300)});
+async function openClient(id){
+ $('cd').hidden=false;document.body.style.overflow='hidden';$('cdt').textContent='Cargando…';$('cdk').textContent='';$('cdbody').innerHTML='';
+ try{
+  const c=await api({tipo:'cliente_abrir',id}),d=c.datos||{},meta=d.fotos_meta||[];
+  shareCtx={nombre:c.nombre,telefono:c.telefono,email:c.email,token:c.share_token,pics:(c.urls||[]).map((u,i)=>({url:u,tipo:(meta[i]||{}).tipo||'look'}))};
+  $('cdt').textContent=c.nombre;$('cdk').textContent='Ficha · '+new Date(c.updated_at).toLocaleDateString('es-ES');
+  const list=(t,a)=>a&&a.length?'<h4 style="margin:14px 0 4px">'+t+'</h4><p style="margin:0;font-size:14px">'+a.map(x=>esc(x.n)).join(' · ')+'</p>':'';
+  $('cdbody').innerHTML='<dl class="kv">'+(c.telefono?'<dt>Teléfono</dt><dd>'+esc(c.telefono)+'</dd>':'')+(c.email?'<dt>Email</dt><dd>'+esc(c.email)+'</dd>':'')+(d.forma?'<dt>Rostro</dt><dd>'+esc(cap(d.forma))+'</dd>':'')+(c.notas?'<dt>Notas</dt><dd>'+esc(c.notas)+'</dd>':'')+'</dl>'+
+   '<div class="share">'+shareButtons(shareCtx)+'</div>'+
+   ((c.urls||[]).length?'<div class="gal">'+c.urls.map((u,i)=>'<figure><img src="'+esc(u)+'" alt="'+esc((meta[i]||{}).titulo||'')+'" loading="lazy"><figcaption>'+esc((meta[i]||{}).titulo||'')+'</figcaption></figure>').join('')+'</div>':'')+
+   list('Cortes que le gustaron',d.favoritos)+list('Recomendados para su rostro',d.recomendados)+
+   ((d.looks||[]).length?'<h4 style="margin:14px 0 4px">Looks</h4>'+d.looks.map(l=>'<p style="margin:0 0 6px;font-size:14px"><b>'+esc(l.title)+':</b> '+l.items.map(x=>esc(x.n)).join(', ')+(l.hair?' · peinado '+esc(l.hair):'')+'</p>').join(''):'')+
+   '<div class="btns" style="margin-top:18px;justify-content:space-between"><span class="note">'+(c.consentimiento?'Consentimiento para guardar fotos: sí':'')+'</span><button type="button" class="sec" data-delcli="'+esc(c.id)+'">Borrar ficha</button></div>';
+ }catch(e){$('cdt').textContent='No se pudo abrir';$('cdbody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+
 function demo(){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750"><defs><radialGradient id="bg" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="#2e2828"/><stop offset="1" stop-color="#0e0c0c"/></radialGradient><linearGradient id="sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcb9a1"/><stop offset="1" stop-color="#b18770"/></linearGradient><linearGradient id="jk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f333b"/><stop offset="1" stop-color="#181a1f"/></linearGradient><linearGradient id="hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2b25"/><stop offset="1" stop-color="#1b1411"/></linearGradient></defs><rect width="600" height="750" fill="url(#bg)"/><rect x="255" y="580" width="90" height="110" fill="#a47a64"/><ellipse cx="157" cy="385" rx="15" ry="34" fill="#bf957d"/><ellipse cx="443" cy="385" rx="15" ry="34" fill="#bf957d"/><path d="M300 175C392 175 440 250 440 360c0 90-15 160-45 208-25 37-60 57-95 57s-70-20-95-57c-30-48-45-118-45-208 0-110 48-185 140-185z" fill="url(#sk)"/><path d="M215 520c20 60 50 100 85 104 35-4 65-44 85-104-30 30-55 40-85 40s-55-10-85-40z" fill="#3a2a24" opacity=".14"/><path d="M166 332c-8-112 44-182 139-184 96 2 141 66 131 182-8-40-24-74-54-90-50-18-120-15-165 5-25 13-42 45-51 87z" fill="url(#hr)"/><path d="M246 160c-10 25-14 45-14 70" stroke="#5a4136" stroke-width="2" fill="none" opacity=".7"/><g stroke-linecap="round" fill="none"><path d="M213 333q36-15 70-3" stroke="#3a2a24" stroke-width="7"/><path d="M317 330q34-12 70 3" stroke="#3a2a24" stroke-width="7"/></g><path d="M228 366q25-16 50 0q-25 12-50 0z" fill="#f3ebe5"/><path d="M322 366q25-16 50 0q-25 12-50 0z" fill="#f3ebe5"/><circle cx="253" cy="365" r="8" fill="#3c4a52"/><circle cx="347" cy="365" r="8" fill="#3c4a52"/><circle cx="253" cy="365" r="3.5" fill="#111"/><circle cx="347" cy="365" r="3.5" fill="#111"/><path d="M228 366q25-16 50 0M322 366q25-16 50 0" stroke="#2a1e1a" stroke-width="2.2" fill="none"/><path d="M300 382q-8 52-13 68 13 9 28 2" stroke="#8a6352" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M266 520q34 9 68 0" stroke="#7d5047" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M276 532q24 6 48 0" stroke="#9c6d60" stroke-width="2" fill="none" opacity=".6"/><path d="M60 750c30-62 110-92 182-102l58 102z" fill="url(#jk)"/><path d="M540 750c-30-62-110-92-182-102l-58 102z" fill="url(#jk)"/><path d="M254 642l46 58 46-58 16 40-62 68-62-68z" fill="#f2efea"/><path d="M289 682h22l-4 20h-14z" fill="#5a1e2a"/><path d="M293 702h14l10 48h-34z" fill="#6b2433"/><path d="M242 648l34 52-14 14 38 36M358 648l-34 52 14 14-38 36" stroke="#4a4f59" stroke-width="2" fill="none"/><path d="M150 716l32-8 3 9-32 8z" fill="#efe9e2"/></svg>';
  resetClient();img={url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),w:600,h:750};
@@ -872,7 +1028,7 @@ $('demo').addEventListener('click',()=>{demo();demoPhoto()});
 $('sex').value='h';{const b=$('fg').querySelector('[data-g="h"]');if(b){catG='h';$('fg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}}
 $('sex').addEventListener('change',()=>{if(isDemo)demoPhoto()});
 demo();demoPhoto();
-renderModa();if(location.hash==='#moda')showTab('moda');
+renderModa();if(location.hash==='#moda')showTab('moda');if(location.hash==='#clientes')showTab('clientes');
 }
 </script>
 </body>

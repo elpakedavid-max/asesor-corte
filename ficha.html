@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tu asesoría de estilo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carta personal del salón al cliente, cálida y sobria.
+   IDEA: un lookbook impreso que se entrega al salir del salón.
+   PICTURE: las fotos del cliente con sus cortes y looks, grandes, como páginas de revista.
+   COLOUR and TYPE: blanco y tinta, acento malva; Cormorant Garamond + Manrope.
+   LAYOUT: cabecera con su nombre, rostro y recomendación, galería, listas de cortes y looks. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0d0d);--panel:light-dark(#f5f2ef,#181515);--ink:light-dark(#1a1717,#f2ede9);--mute:light-dark(#6f6863,#a39b95);--line:light-dark(#e7e1dc,#2c2726);--acc:light-dark(#8e4f60,#d68fa0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(5vw,18px)}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+header{padding:28px 0 8px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+header svg{width:34px;height:34px}
+header span{font:600 20px "Cormorant Garamond",serif}
+.hero{padding:clamp(28px,6vw,56px) 0 10px}
+.hero p.k{color:var(--mute);font-size:14px;margin:0 0 8px}
+.hero h1{font-size:clamp(38px,7vw,60px)}
+.hero .lead{max-width:60ch;margin:14px 0 0;font-size:17px}
+.shape{display:inline-block;margin-top:18px;border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:14px}
+.shape b{color:var(--acc)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;margin:30px 0}
+figure{margin:0}
+figure img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;display:block;background:var(--panel)}
+figcaption{font-size:14px;margin-top:8px}
+figcaption span{display:block;color:var(--mute);font-size:12px}
+section{padding:18px 0;border-top:1px solid var(--line)}
+section h2{font-size:30px;margin-bottom:10px}
+ul{margin:0;padding:0;list-style:none}
+li{padding:10px 0;border-bottom:1px solid var(--line)}
+li b{display:block}
+li span{color:var(--mute);font-size:14px}
+li a{color:var(--acc);font-size:14px}
+.look{margin-bottom:16px}
+.look h3{font-size:22px;margin-bottom:4px}
+footer{color:var(--mute);font-size:13px;padding:30px 0 50px}
+.msg{padding:80px 0;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="14" cy="27" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="26" cy="27" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M16.4 24.6 27 10M23.6 24.6 13 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Asesor de estilo</span></header>
+  <main id="app"><p class="msg">Cargando tu asesoría…</p></main>
+  <footer>Esta página es personal. Las fotos se guardan de forma privada; si quieres que las borremos, díselo a tu salón.</footer>
+</div>
+<script>
+{
+const API='https://jqxpxlraxlthxhzwirxg.supabase.co/functions/v1/probar-corte';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SLOT={arriba:'Arriba',abajo:'Abajo',vestido:'Vestido o conjunto',abrigo:'Chaqueta o abrigo',calzado:'Calzado',accesorio:'Accesorio'};
+const app=document.getElementById('app');
+const token=(location.hash||'').replace(/^#/,'');
+async function load(){
+ if(!/^[0-9a-f-]{36}$/.test(token)){app.innerHTML='<p class="msg">Este enlace no es válido. Pide a tu salón que te lo vuelva a enviar.</p>';return}
+ try{
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'ficha',token})});
+  const f=await r.json();if(!r.ok)throw new Error(f.error||'No disponible');
+  const d=f.datos||{},meta=d.fotos_meta||[],urls=f.urls||[];
+  document.title='Asesoría de estilo · '+f.nombre;
+  const pics=urls.map((u,i)=>({u,m:meta[i]||{}})).filter(p=>p.u);
+  const items=a=>(a||[]).map(x=>'<li><b>'+esc(x.n)+'</b>'+(x.d?'<span>'+esc(x.d)+'</span>':'')+'</li>').join('');
+  app.innerHTML='<div class="hero"><p class="k">Asesoría del '+esc(d.fecha||new Date(f.updated_at).toLocaleDateString('es-ES'))+'</p><h1>Hola, '+esc(f.nombre)+'</h1><p class="lead">Estos son los cortes y looks que vimos juntos en el salón, para que puedas volver a verlos con calma y decidir.</p>'+(d.forma?'<div class="shape">Rostro <b>'+esc(d.forma)+'</b>'+(d.formaTexto?' · '+esc(d.formaTexto):'')+'</div>':'')+'</div>'+
+   (pics.length?'<div class="gal">'+pics.map(p=>'<figure><img src="'+esc(p.u)+'" alt="'+esc(p.m.titulo||'')+'" loading="lazy"><figcaption>'+esc(p.m.titulo||'')+'<span>'+(p.m.tipo==='original'?'Tu foto':p.m.tipo==='look'?'Look':'Corte')+'</span></figcaption></figure>').join('')+'</div>':'')+
+   ((d.favoritos||[]).length?'<section><h2>Los cortes que te gustaron</h2><ul>'+items(d.favoritos)+'</ul></section>':'')+
+   ((d.recomendados||[]).length?'<section><h2>Recomendados para tu rostro</h2><ul>'+items(d.recomendados)+'</ul></section>':'')+
+   ((d.looks||[]).length?'<section><h2>Tus looks</h2>'+d.looks.map(l=>'<div class="look"><h3>'+esc(l.title)+'</h3>'+(l.hair?'<p style="margin:0 0 6px;color:var(--mute);font-size:14px">Peinado: '+esc(l.hair)+'</p>':'')+'<ul>'+l.items.map(x=>'<li><b>'+esc(x.n)+'</b><span>'+esc(SLOT[x.slot]||'')+'</span>'+(/^https:\/\//.test(x.src||'')?' · <a href="'+esc(x.src)+'" target="_blank" rel="noopener">Ver en la tienda</a>':'')+'</li>').join('')+'</ul></div>').join('')+'</section>':'');
+ }catch(e){app.innerHTML='<p class="msg">'+esc(e.message||'No se pudo cargar la ficha.')+'</p>'}
+}
+load();
+}
+</script>
+</body>
+</html>

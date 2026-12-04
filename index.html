@@ -851,7 +851,6 @@ function demo(){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750"><defs><radialGradient id="bg" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="#2e2828"/><stop offset="1" stop-color="#0e0c0c"/></radialGradient><linearGradient id="sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcb9a1"/><stop offset="1" stop-color="#b18770"/></linearGradient><linearGradient id="jk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f333b"/><stop offset="1" stop-color="#181a1f"/></linearGradient><linearGradient id="hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2b25"/><stop offset="1" stop-color="#1b1411"/></linearGradient></defs><rect width="600" height="750" fill="url(#bg)"/><rect x="255" y="580" width="90" height="110" fill="#a47a64"/><ellipse cx="157" cy="385" rx="15" ry="34" fill="#bf957d"/><ellipse cx="443" cy="385" rx="15" ry="34" fill="#bf957d"/><path d="M300 175C392 175 440 250 440 360c0 90-15 160-45 208-25 37-60 57-95 57s-70-20-95-57c-30-48-45-118-45-208 0-110 48-185 140-185z" fill="url(#sk)"/><path d="M215 520c20 60 50 100 85 104 35-4 65-44 85-104-30 30-55 40-85 40s-55-10-85-40z" fill="#3a2a24" opacity=".14"/><path d="M166 332c-8-112 44-182 139-184 96 2 141 66 131 182-8-40-24-74-54-90-50-18-120-15-165 5-25 13-42 45-51 87z" fill="url(#hr)"/><path d="M246 160c-10 25-14 45-14 70" stroke="#5a4136" stroke-width="2" fill="none" opacity=".7"/><g stroke-linecap="round" fill="none"><path d="M213 333q36-15 70-3" stroke="#3a2a24" stroke-width="7"/><path d="M317 330q34-12 70 3" stroke="#3a2a24" stroke-width="7"/></g><path d="M228 366q25-16 50 0q-25 12-50 0z" fill="#f3ebe5"/><path d="M322 366q25-16 50 0q-25 12-50 0z" fill="#f3ebe5"/><circle cx="253" cy="365" r="8" fill="#3c4a52"/><circle cx="347" cy="365" r="8" fill="#3c4a52"/><circle cx="253" cy="365" r="3.5" fill="#111"/><circle cx="347" cy="365" r="3.5" fill="#111"/><path d="M228 366q25-16 50 0M322 366q25-16 50 0" stroke="#2a1e1a" stroke-width="2.2" fill="none"/><path d="M300 382q-8 52-13 68 13 9 28 2" stroke="#8a6352" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M266 520q34 9 68 0" stroke="#7d5047" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M276 532q24 6 48 0" stroke="#9c6d60" stroke-width="2" fill="none" opacity=".6"/><path d="M60 750c30-62 110-92 182-102l58 102z" fill="url(#jk)"/><path d="M540 750c-30-62-110-92-182-102l-58 102z" fill="url(#jk)"/><path d="M254 642l46 58 46-58 16 40-62 68-62-68z" fill="#f2efea"/><path d="M289 682h22l-4 20h-14z" fill="#5a1e2a"/><path d="M293 702h14l10 48h-34z" fill="#6b2433"/><path d="M242 648l34 52-14 14 38 36M358 648l-34 52 14 14-38 36" stroke="#4a4f59" stroke-width="2" fill="none"/><path d="M150 716l32-8 3 9-32 8z" fill="#efe9e2"/></svg>';
  resetClient();img={url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),w:600,h:750};
  pts=[{x:300,y:236},{x:300,y:624},{x:172,y:278},{x:428,y:278},{x:160,y:380},{x:440,y:380},{x:190,y:545},{x:410,y:545}];
- $('sex').value='h';{const b=$('fg').querySelector('[data-g="h"]');if(b){catG='h';$('fg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}}
  isDemo=true;autoMsg='Ejemplo ilustrado.';draw();analyse();
 }
 let demoTok=0;
@@ -867,9 +866,11 @@ function demoPhoto(){
    img={url,w:cv.width,h:cv.height};pts=p;autoMsg='Ejemplo con rostro detectado automáticamente.';draw();analyse();
   }catch(_){/* se queda la ilustración */}
  };
- im.src='https://jqxpxlraxlthxhzwirxg.supabase.co/storage/v1/object/public/publico/demo-hombre.jpg';
+ im.src='https://jqxpxlraxlthxhzwirxg.supabase.co/storage/v1/object/public/publico/demo-'+($('sex').value==='m'?'mujer':'hombre')+'.jpg';
 }
 $('demo').addEventListener('click',()=>{demo();demoPhoto()});
+$('sex').value='h';{const b=$('fg').querySelector('[data-g="h"]');if(b){catG='h';$('fg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}}
+$('sex').addEventListener('change',()=>{if(isDemo)demoPhoto()});
 demo();demoPhoto();
 renderModa();if(location.hash==='#moda')showTab('moda');
 }

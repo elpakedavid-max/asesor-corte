@@ -150,6 +150,8 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 #bglass svg{width:100%;height:100%;display:block}
 .ci .add{display:flex;gap:6px;flex-wrap:wrap}
 .ci.on{outline:2px solid var(--acc);outline-offset:-2px}
+.fullfit{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:16px;padding:14px 16px;margin-top:14px}
+.fullfit b{display:block;font-size:15px}.fullfit span{display:block;font-size:13px;color:var(--mute);max-width:42ch}
 .shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px;margin-bottom:16px}
 .shop{display:block;border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none;min-height:64px}
 .shop:hover{border-color:var(--ink)}
@@ -263,7 +265,11 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
       <div class="card">
         <p class="kicker">Creador de outfit</p>
         <h3>Arma el look completo</h3>
-        <p class="note" style="margin:14px 0 8px">Empieza por una ocasión o elige prenda a prenda</p>
+        <div class="fullfit">
+          <div><b>¿Tienes la foto de un conjunto?</b><span>De una tienda, Instagram o una revista: el cliente lo llevará entero, con calzado y accesorios.</span></div>
+          <label class="btn pri">Subir foto del conjunto<input type="file" accept="image/*" data-upslot="conjunto"></label>
+        </div>
+        <p class="note" style="margin:14px 0 8px">O empieza por una ocasión y elige prenda a prenda</p>
         <div class="chips" id="occ" role="group" aria-label="Ocasión"></div>
         <div class="slots" id="slots"></div>
         <label class="f" style="margin-top:16px">Peinado del look<select id="lookhair"></select></label>
@@ -667,7 +673,7 @@ $('cam').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''
 $('up').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
 
 /* ================= MODA ================= */
-const SLOTS=[['arriba','Parte de arriba'],['abajo','Parte de abajo'],['vestido','Vestido o conjunto entero'],['abrigo','Chaqueta o abrigo'],['calzado','Calzado'],['accesorio','Accesorio']];
+const SLOTS=[['conjunto','Conjunto completo (foto)'],['arriba','Parte de arriba'],['abajo','Parte de abajo'],['vestido','Vestido o conjunto entero'],['abrigo','Chaqueta o abrigo'],['calzado','Calzado'],['accesorio','Accesorio']];
 const SLOTN=Object.fromEntries(SLOTS);
 const GAR=[
  {n:'Camisa blanca de popelín',slot:'arriba',s:'u',d:'Camisa clásica blanca, cuello italiano, bien planchada.'},
@@ -726,7 +732,7 @@ const OCC={
 };
 let body=null,outfit={},looks=[],occ='',gSlot='',tab='pelo';
 function gIcon(slot){
- const P={arriba:'M20 18l8-4h8l8 4 8 8-6 6-4-3v25H22V29l-4 3-6-6z',abajo:'M22 12h20l3 44h-9l-4-28-4 28h-9z',vestido:'M27 10h10l1 8 6 6-2 6 8 24H14l8-24-2-6 6-6z',abrigo:'M20 14l8-4 4 6 4-6 8 4 6 10-4 4v28H22V28l-4-4zM32 16v42',calzado:'M10 40c6 0 12-2 16-8l6 2c4 6 12 8 22 10v6H10z',accesorio:'M16 26h32l-3 28H19zM24 26c0-10 16-10 16 0'}[slot]||'';
+ const P={conjunto:'M32 14a4 4 0 1 1 4 4c-2 1-4 2-4 5M32 23L10 42h44zM18 42v14M46 42v14',arriba:'M20 18l8-4h8l8 4 8 8-6 6-4-3v25H22V29l-4 3-6-6z',abajo:'M22 12h20l3 44h-9l-4-28-4 28h-9z',vestido:'M27 10h10l1 8 6 6-2 6 8 24H14l8-24-2-6 6-6z',abrigo:'M20 14l8-4 4 6 4-6 8 4 6 10-4 4v28H22V28l-4-4zM32 16v42',calzado:'M10 40c6 0 12-2 16-8l6 2c4 6 12 8 22 10v6H10z',accesorio:'M16 26h32l-3 28H19zM24 26c0-10 16-10 16 0'}[slot]||'';
  return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="'+P+'" fill="var(--acc)" fill-opacity=".14" stroke="var(--acc)" stroke-width="1.3" stroke-linejoin="round"/></svg>';
 }
 const gsex=()=>$('sex').value;
@@ -737,6 +743,7 @@ function renderBody(){
  const n=!body?0:!Object.keys(outfit).length?1:2;[...$('msteps').children].forEach((li,i)=>{li.className=i===n?'on':i<n?'done':''});
 }
 function setPiece(slot,piece){
+ if(slot==='conjunto')outfit={};else delete outfit.conjunto;
  if(slot==='vestido'){delete outfit.arriba;delete outfit.abajo}
  if(slot==='arriba'||slot==='abajo')delete outfit.vestido;
  outfit[slot]=piece;occ='';renderModa();
@@ -746,7 +753,7 @@ function renderOcc(){
 }
 function renderSlots(){
  $('slots').innerHTML=SLOTS.map(([k,lab])=>{const p=outfit[k];
-  return'<div class="slot"><div class="tn">'+(p&&p.img?'<img src="'+esc(p.img)+'" alt="">':gIcon(k))+'</div><div><b>'+esc(lab)+'</b><span class="'+(p?'':'empty')+'">'+esc(p?p.n:'Sin elegir')+'</span>'+(p&&p.src&&/^https:\/\//.test(p.src)?'<a class="note" href="'+esc(p.src)+'" target="_blank" rel="noopener">Ver en tienda</a>':'')+'</div><div class="btns"><button type="button" class="sec" data-pick="'+k+'">Elegir</button><label class="btn sec">Foto<input type="file" accept="image/*" data-upslot="'+k+'"></label>'+(p?'<button type="button" class="sec" data-del="'+k+'" aria-label="Quitar '+esc(lab)+'">Quitar</button>':'')+'</div></div>'}).join('');
+  return'<div class="slot"><div class="tn">'+(p&&p.img?'<img src="'+esc(p.img)+'" alt="">':gIcon(k))+'</div><div><b>'+esc(lab)+'</b><span class="'+(p?'':'empty')+'">'+esc(p?p.n:'Sin elegir')+'</span>'+(p&&p.src&&/^https:\/\//.test(p.src)?'<a class="note" href="'+esc(p.src)+'" target="_blank" rel="noopener">Ver en tienda</a>':'')+'</div><div class="btns">'+(k==='conjunto'?'':'<button type="button" class="sec" data-pick="'+k+'">Elegir</button>')+'<label class="btn sec">Foto<input type="file" accept="image/*" data-upslot="'+k+'"></label>'+(p?'<button type="button" class="sec" data-del="'+k+'" aria-label="Quitar '+esc(lab)+'">Quitar</button>':'')+'</div></div>'}).join('');
 }
 function renderHairSel(){
  const sel=$('lookhair'),v=sel.value,s=gsex();
@@ -762,7 +769,7 @@ function renderLooks(){
 }
 function renderGar(){
  const q=norm($('gq').value.trim()),s=gsex();
- $('gs').innerHTML=[['','Todo']].concat(SLOTS).map(([k,l])=>'<button type="button" data-gs="'+k+'" aria-pressed="'+(gSlot===k)+'">'+esc(k==='vestido'?'Vestidos y conjuntos':k==='arriba'?'Arriba':k==='abajo'?'Abajo':k==='abrigo'?'Abrigos':k==='accesorio'?'Accesorios':l)+'</button>').join('');
+ $('gs').innerHTML=[['','Todo']].concat(SLOTS.filter(([k])=>k!=='conjunto')).map(([k,l])=>'<button type="button" data-gs="'+k+'" aria-pressed="'+(gSlot===k)+'">'+esc(k==='vestido'?'Vestidos y conjuntos':k==='arriba'?'Arriba':k==='abajo'?'Abajo':k==='abrigo'?'Abrigos':k==='accesorio'?'Accesorios':l)+'</button>').join('');
  const list=GAR.filter(g=>(s==='u'||g.s===s||g.s==='u')&&(!gSlot||g.slot===gSlot)&&(!q||norm(g.n+' '+g.d).includes(q)));
  $('gcount').textContent=list.length+(list.length===1?' prenda':' prendas');
  $('ggrid').innerHTML=list.length?list.map(g=>{const on=outfit[g.slot]&&outfit[g.slot].n===g.n;return'<article class="ci'+(on?' on':'')+'"><div class="tn">'+gIcon(g.slot)+'</div><div><h3>'+esc(g.n)+'</h3><div class="meta">'+esc(SLOTN[g.slot])+'</div><p>'+esc(g.d)+'</p><button type="button" class="'+(on?'sec':'pri')+'" data-gar="'+esc(g.n)+'">'+(on?'En el look ✓':'Añadir al look')+'</button></div></article>'}).join(''):'<p class="empty" style="background:var(--bg);padding:16px">No hay prendas con esos filtros.</p>';
@@ -784,7 +791,8 @@ $('tab-moda').addEventListener('change',async e=>{
  const own=Object.entries(outfit).filter(([s,p])=>p.img&&s!==k).length;
  if(own>=3){$('lookerr').textContent='Máximo 3 fotos de prendas propias por look.';e.target.value='';return}
  const r=await shrink(e.target.files[0],768);e.target.value='';
- setPiece(k,{n:'Prenda de la foto ('+SLOTN[k].toLowerCase()+')',d:'',img:r.url});
+ setPiece(k,{n:k==='conjunto'?'Conjunto completo de la foto':'Prenda de la foto ('+SLOTN[k].toLowerCase()+')',d:'',img:r.url});
+ if(k==='conjunto'){if(body&&$('autolook').checked)makeLook();else if(!body)$('lookerr').textContent='Conjunto listo. Haz la foto de cuerpo del cliente y pulsa «Crear el look».'}
 });
 $('tab-moda').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -808,7 +816,7 @@ function makeLook(){
  const why=lookWhy();$('lookerr').textContent=why;if(why)return;
  const items=SLOTS.map(([k])=>outfit[k]&&Object.assign({slot:k},outfit[k])).filter(Boolean);
  const hair=$('lookhair').value;
- looks.unshift({title:(occ?'Look '+occ.toLowerCase():'Look '+(looks.length+1)),spec:{items,hair,color:$('color').value,body:body}});
+ looks.unshift({title:(outfit.conjunto?'Conjunto de la foto':occ?'Look '+occ.toLowerCase():'Look '+(looks.length+1)),spec:{items,hair,color:$('color').value,body:body}});
  runLook(0);document.getElementById('looks').scrollIntoView({behavior:'smooth',block:'center'});
 }
 async function runLook(i){

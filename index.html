@@ -277,6 +277,7 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
         <div class="chips" id="occ" role="group" aria-label="Ocasión"></div>
         <div class="slots" id="slots"></div>
         <label class="f" style="margin-top:16px">Peinado del look<select id="lookhair"></select></label>
+        <p class="note" id="hairnote" style="margin:6px 0 0"></p>
         <div class="btns" style="margin-top:16px"><button type="button" class="pri" id="mklook">Crear el look</button><button type="button" class="sec" id="clearfit">Vaciar</button></div>
         <p class="err" id="lookerr" aria-live="polite"></p>
         <p class="note" style="margin-top:10px">Puedes subir la foto de hasta 3 prendas propias por look (de una tienda, una captura o el armario del cliente).</p>
@@ -759,12 +760,16 @@ function renderSlots(){
  $('slots').innerHTML=SLOTS.map(([k,lab])=>{const p=outfit[k];
   return'<div class="slot"><div class="tn">'+(p&&p.img?'<img src="'+esc(p.img)+'" alt="">':gIcon(k))+'</div><div><b>'+esc(lab)+'</b><span class="'+(p?'':'empty')+'">'+esc(p?p.n:'Sin elegir')+'</span>'+(p&&p.src&&/^https:\/\//.test(p.src)?'<a class="note" href="'+esc(p.src)+'" target="_blank" rel="noopener">Ver en tienda</a>':'')+'</div><div class="btns">'+(k==='conjunto'?'':'<button type="button" class="sec" data-pick="'+k+'">Elegir</button>')+'<label class="btn sec">Foto<input type="file" accept="image/*" data-upslot="'+k+'"></label>'+(p?'<button type="button" class="sec" data-del="'+k+'" aria-label="Quitar '+esc(lab)+'">Quitar</button>':'')+'</div></div>'}).join('');
 }
+function hairImg(n,col){const g=gen[n+'|'+(col||'natural')];if(g&&g.url)return g.url;const k=Object.keys(gen).find(k=>k.startsWith(n+'|')&&gen[k].url);return k?gen[k].url:''}
+const hasHairImg=n=>Object.keys(gen).some(k=>k.startsWith(n+'|')&&gen[k]&&gen[k].url);
 function renderHairSel(){
  const sel=$('lookhair'),v=sel.value,s=gsex();
- const opt=c=>'<option value="'+esc(c.n)+'">'+esc(c.n)+'</option>';
+ const opt=c=>'<option value="'+esc(c.n)+'">'+esc(c.n)+(hasHairImg(c.n)?' · ya probado ✓':'')+'</option>';
  const fav=CUTS.filter(c=>favs.has(c.n)),rec=top5.filter(c=>!favs.has(c.n)),rest=CUTS.filter(c=>!favs.has(c.n)&&!top5.includes(c)&&(s==='u'||c.s===s||c.s==='u'));
  sel.innerHTML='<option value="">Mantener su peinado actual</option>'+(fav.length?'<optgroup label="Le gustan">'+fav.map(opt).join('')+'</optgroup>':'')+(rec.length?'<optgroup label="Recomendados para su cara">'+rec.map(opt).join('')+'</optgroup>':'')+'<optgroup label="Todos">'+rest.map(opt).join('')+'</optgroup>';
- sel.value=[...sel.options].some(o=>o.value===v)?v:(fav[0]?fav[0].n:'');
+ const tried=CUTS.filter(c=>hasHairImg(c.n)),pick=(fav.find(c=>hasHairImg(c.n))||tried[0]||fav[0]||{}).n||'';
+ sel.value=[...sel.options].some(o=>o.value===v)&&v?v:pick;
+ const hn=$('hairnote');if(hn)hn.textContent=sel.value&&hasHairImg(sel.value)?'Se usará la imagen de ese peinado ya generada, para que el look lleve exactamente ese peinado.':sel.value?'Este peinado aún no se ha probado: la IA lo creará a la vez que la ropa.':'';
 }
 function renderLooks(){
  const box=$('looks');
@@ -786,8 +791,9 @@ async function shrink(file,max){
 async function loadBody(f){if(!f)return;body=await shrink(f,1000);renderModa()}
 $('bcam').addEventListener('change',e=>{loadBody(e.target.files[0]);e.target.value=''});
 $('bup').addEventListener('change',e=>{loadBody(e.target.files[0]);e.target.value=''});
-$('useface').addEventListener('click',()=>{if(img&&!isDemo){body={url:img.url,w:img.w,h:img.h};renderModa()}else{$('lookerr').textContent='Primero haz la foto en la pestaña Peinado, o haz aquí una foto de cuerpo.'}});
+$('useface').addEventListener('click',()=>{if(img&&!isDemo){body={url:img.url,w:img.w,h:img.h,fromFace:true};renderModa()}else{$('lookerr').textContent='Primero haz la foto en la pestaña Peinado, o haz aquí una foto de cuerpo.'}});
 $('gq').addEventListener('input',renderGar);
+$('lookhair').addEventListener('change',()=>{const v=$('lookhair').value;const hn=$('hairnote');hn.textContent=v&&hasHairImg(v)?'Se usará la imagen de ese peinado ya generada, para que el look lleve exactamente ese peinado.':v?'Este peinado aún no se ha probado: la IA lo creará a la vez que la ropa.':''});
 $('copy2').addEventListener('click',()=>{const b=$('copy2');$('copy').click();b.textContent='Copiado ✓';setTimeout(()=>{b.textContent='Copiar resumen para WhatsApp'},2500)});
 $('clearfit').addEventListener('click',()=>{outfit={};occ='';$('lookerr').textContent='';renderModa()});
 $('tab-moda').addEventListener('change',async e=>{
@@ -827,7 +833,13 @@ async function runLook(i){
  const L=looks[i];L.busy=true;L.err='';L.url='';renderLooks();renderView();
  const c=L.spec.hair&&CUTS.find(x=>x.n===L.spec.hair);
  try{
-  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','x-salon-code':$('code').value.trim()},body:JSON.stringify({tipo:'outfit',image:L.spec.body.url,w:L.spec.body.w,h:L.spec.body.h,prendas:L.spec.items,corte:c?c.n:'',descripcion:c?c.d:'',color:L.spec.color})});
+  if(!L.spec.body)L.spec.body=body||(img&&!isDemo?{url:img.url,w:img.w,h:img.h,fromFace:true}:null);
+  if(!L.spec.body)throw new Error('Falta la foto de cuerpo del cliente.');
+  // Si ese peinado ya se generó en Peinado, se usa su imagen para que el look lleve exactamente ese peinado
+  const hg=L.spec.hair?hairImg(L.spec.hair,L.spec.color):'';
+  let base=L.spec.body,extra={};
+  if(hg){const hd=/^data:/.test(hg)?hg:await shrinkData(hg,1000);if(L.spec.body.fromFace){base={url:hd,w:L.spec.body.w,h:L.spec.body.h};extra.base_peinado=true}else extra.peinado_img=hd;L.withHair=true}
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','x-salon-code':$('code').value.trim()},body:JSON.stringify(Object.assign({tipo:'outfit',image:base.url,w:base.w,h:base.h,prendas:L.spec.items.map(x=>({slot:x.slot,n:x.n,d:x.d,img:x.img})),corte:hg?'':c?c.n:'',descripcion:hg?'':c?c.d:'',color:L.spec.color},extra))});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.image)throw new Error(d.error||('Error '+r.status));
   if(!/^data:image\/(png|jpeg|webp);base64,/.test(d.image))throw new Error('Respuesta no válida');
@@ -839,7 +851,7 @@ function openLook(i){view={look:i};$('ov').hidden=false;document.body.style.over
 function renderLookView(){
  const L=looks[view.look];if(!L)return closeView();
  $('ovk').textContent=(L.spec.hair?L.spec.hair+' · ':'')+L.spec.items.length+' prendas';$('ovt').textContent=L.title;
- const b=L.spec.body,cmp=$('cmp');cmp.style.aspectRatio=String(b.w/b.h);
+ const b=L.spec.body||{url:'',w:3,h:4},cmp=$('cmp');cmp.style.aspectRatio=String(b.w/b.h);
  if(L.url){cmp.innerHTML='<img src="'+esc(L.url)+'" alt="Después"><div class="bef" style="width:50%"><img src="'+esc(b.url)+'" alt="Antes"></div><span class="lab" style="left:10px">Antes</span><span class="lab" style="right:10px">Después</span><input type="range" min="0" max="100" value="50" aria-label="Comparar antes y después">';
   const set=()=>{const x=cmp.querySelector('.bef');x.style.width=cmp.querySelector('input').value+'%';x.firstChild.style.setProperty('--fw',cmp.clientWidth+'px')};set();cmp.querySelector('input').addEventListener('input',set)}
  else cmp.innerHTML='<img src="'+esc(b.url)+'" alt="" style="opacity:.35"><div class="wait">'+esc(L.busy?'Vistiendo al cliente… suele tardar unos segundos.':L.err||'')+'</div>';
@@ -862,7 +874,7 @@ function guessSlot(t){t=norm(t||'');
  if(/pantalon|vaquero|jean|falda|short|bermuda|legging|trouser|skirt/.test(t))return'abajo';
  if(/camis|blusa|jersey|top|sudadera|polo|chaleco|body|punto|shirt|sweater/.test(t))return'arriba';
  return'';}
-function shrinkData(u,max){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.86))};im.onerror=rej;im.src=u})}
+function shrinkData(u,max){return new Promise((res,rej)=>{const im=new Image();if(!/^data:/.test(u))im.crossOrigin='anonymous';im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.86))};im.onerror=rej;im.src=u})}
 let pending=null;
 function addOwn(slot,piece){
  const own=Object.entries(outfit).filter(([s,p])=>p.img&&s!==slot).length;
@@ -924,11 +936,12 @@ async function api(body){
 function sessionPics(){
  const out=[];
  if(img&&!isDemo)out.push({url:img.url,titulo:'Foto inicial',tipo:'original'});
+ if(body&&!body.fromFace)out.push({url:body.url,titulo:'Foto de cuerpo',tipo:'cuerpo'});
  const cuts=Object.entries(gen).filter(([k,v])=>v&&v.url).map(([k,v])=>({n:k.split('|')[0],col:k.split('|')[1],url:v.url}));
  const fc=cuts.filter(c=>favs.has(c.n));
- (fc.length?fc:cuts).forEach(c=>out.push({url:c.url,titulo:c.n+(c.col&&c.col!=='natural'?' · '+COLOR_N[c.col]:''),tipo:'corte'}));
+ (fc.length?fc:cuts).forEach(c=>out.push({url:c.url,titulo:c.n+(c.col&&c.col!=='natural'?' · '+COLOR_N[c.col]:''),tipo:'corte',corte:c.n,color:c.col}));
  const ls=looks.filter(l=>l.url),fl=ls.filter(l=>l.fav);
- (fl.length?fl:ls).forEach(l=>out.push({url:l.url,titulo:l.title+(l.spec.hair?' · '+l.spec.hair:''),tipo:'look'}));
+ (fl.length?fl:ls).forEach(l=>out.push({url:l.url,titulo:l.title+(l.spec.hair?' · '+l.spec.hair:''),tipo:'look',look:{title:l.title,hair:l.spec.hair||'',color:l.spec.color||'natural',items:l.spec.items.map(x=>({slot:x.slot,n:x.n,d:x.d||'',src:x.src||''}))}}));
  return out.filter(p=>!savedUrls.has(p.url)).slice(0,9);
 }
 function sessionData(pics){
@@ -936,7 +949,7 @@ function sessionData(pics){
  return{fecha:new Date().toLocaleDateString('es-ES'),sexo:$('sex').value,forma:last&&!isDemo?last.r.best:'',formaTexto:last&&!isDemo?SHAPES[last.r.best].t:'',
   recomendados:!isDemo?top5.map(c=>({n:c.n,d:c.d})):[],favoritos:CUTS.filter(c=>favs.has(c.n)).map(c=>({n:c.n,d:c.d})),
   looks:(fl.length?fl:ls).map(l=>({title:l.title,hair:l.spec.hair||'',items:l.spec.items.map(x=>({slot:x.slot,n:x.n,d:x.d||'',src:x.src||''}))})),
-  fotos_meta:pics.map(p=>({titulo:p.titulo,tipo:p.tipo}))};
+  fotos_meta:pics.map(p=>({titulo:p.titulo,tipo:p.tipo,corte:p.corte,color:p.color,look:p.look}))};
 }
 function openSave(){
  $('sv').hidden=false;document.body.style.overflow='hidden';$('svform').hidden=false;$('svshare').hidden=true;$('sverr').textContent='';
@@ -1013,7 +1026,17 @@ function continueClient(c){
  if(d.sexo&&$('sex').querySelector('option[value="'+d.sexo+'"]')){$('sex').value=d.sexo;const b=$('fg').querySelector('[data-g="'+d.sexo+'"]');if(b){catG=d.sexo;$('fg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}}
  (d.favoritos||[]).forEach(x=>{if(CUTS.some(k=>k.n===x.n))favs.add(x.n)});
  closeDlg('cd');showTab('pelo');
- const i=meta.findIndex(m=>m.tipo==='original'),u=i>=0?(c.urls||[])[i]:'';
+ // Devuelve cada foto a su sitio: cortes a Peinado, foto de cuerpo y looks a Moda
+ const urls=c.urls||[];let bodyUrl='';
+ const colorOf=t=>{const sfx=(t||'').split(' · ')[1];return Object.keys(COLOR_N).find(k=>COLOR_N[k]===sfx)||'natural'};
+ urls.forEach((u,k)=>{const m=meta[k]||{};if(!u)return;
+  if(m.tipo==='corte'){const n=m.corte||(m.titulo||'').split(' · ')[0];if(CUTS.some(x=>x.n===n)){gen[n+'|'+(m.color||colorOf(m.titulo))]={url:u};savedUrls.add(u)}}
+  else if(m.tipo==='look'){const lk=m.look||(d.looks||[]).find(l=>(m.titulo||'').startsWith(l.title))||{};looks.push({title:lk.title||m.titulo||'Look',spec:{items:lk.items||[],hair:lk.hair||'',color:lk.color||'natural',body:null},url:u,fav:true});savedUrls.add(u)}
+  else if(m.tipo==='cuerpo')bodyUrl=u;
+ });
+ if(bodyUrl)shrinkData(bodyUrl,1000).then(du=>{const im=new Image();im.onload=()=>{body={url:du,w:im.width,h:im.height};savedUrls.add(du);renderModa()};im.src=du}).catch(()=>{});
+ renderAll();renderModa();
+ const i=meta.findIndex(m=>m.tipo==='original'),u=i>=0?urls[i]:'';
  if(u)loadFromUrl(u);else{img=null;isDemo=false;pts=[];autoMsg='';draw();analyse();$('step').innerHTML='Trabajando con <b>'+esc(c.nombre)+'</b>. Haz una foto nueva para probar peinados.'}
 }
 function loadFromUrl(u){

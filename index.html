@@ -437,7 +437,7 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
       <div>
         <h3 class="iah">1 · Elige la foto</h3>
         <div class="iapick" id="iapick"></div>
-        <div class="btns" style="margin-top:10px"><label class="btn sec">Subir otra foto<input type="file" accept="image/*" id="iaup" hidden></label></div>
+        <div class="btns" style="margin-top:10px"><label class="btn sec">Subir otra foto<input type="file" accept="image/*" id="iaup"></label></div>
       </div>
       <div>
         <h3 class="iah">2 · ¿Qué quieres?</h3>
@@ -451,7 +451,7 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
           <div class="refs">
             <figure><div class="rph" id="reffront"></div><figcaption><b>De frente</b><span>La foto elegida (look, corte…)</span></figcaption></figure>
             <figure><div class="rph" id="refside"></div><figcaption><b>De perfil</b><span>Foto real del cliente de lado. Opcional, pero sale mucho más exacto.</span></figcaption>
-              <div class="btns"><label class="btn sec">Hacer o subir foto<input type="file" accept="image/*" capture="environment" id="refup" hidden></label><button type="button" class="sec" id="refx" hidden>Quitar</button></div></figure>
+              <div class="btns"><label class="btn sec">Elegir de la fototeca<input type="file" accept="image/*" id="refup"></label><label class="btn sec">Hacer foto<input type="file" accept="image/*" capture="environment" id="refcam"></label><button type="button" class="sec" id="refx" hidden>Quitar</button></div></figure>
           </div>
           <div class="btns"><button type="button" class="pri" data-iaspin="360">Vista 360° (5 ángulos nuevos)</button><button type="button" class="sec" data-iaspin="perf">Solo perfiles y espalda (3)</button></div>
         </div>
@@ -1656,7 +1656,8 @@ function renderRefs(){
  $('refside').innerHTML=iaRef?'<img src="'+esc(iaRef)+'" alt="Foto de perfil">':'Sin foto de perfil';
  $('refx').hidden=!iaRef;
 }
-$('refup').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const r=await shrink(f,1024);e.target.value='';iaRef=r.url;renderRefs()});
+async function setRef(e){const f=e.target.files&&e.target.files[0];if(!f)return;try{const r=await shrink(f,1024);iaRef=r.url;$('iaerr').textContent=''}catch(_){$('iaerr').textContent='No se pudo leer esa foto. Prueba con otra o hazla con la cámara.'}e.target.value='';renderRefs()}
+$('refup').addEventListener('change',setRef);$('refcam').addEventListener('change',setRef);
 $('refx').addEventListener('click',()=>{iaRef=null;renderRefs()});
 renderModa();if(location.hash==='#moda')showTab('moda');if(location.hash==='#clientes')showTab('clientes');if(location.hash==='#ia')showTab('ia');
 }

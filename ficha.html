@@ -42,6 +42,21 @@ li span{color:var(--mute);font-size:14px}
 li a{color:var(--acc);font-size:14px}
 .look{margin-bottom:16px}
 .look h3{font-size:22px;margin-bottom:4px}
+figure img{cursor:zoom-in}
+.est{background:var(--panel);border-radius:20px;padding:clamp(18px,3vw,28px);margin:10px 0 24px}
+.est h2{font-size:32px;margin-bottom:6px}
+.est .perfil{font:600 24px "Cormorant Garamond",serif;color:var(--acc);margin:0}
+.est ul{margin:10px 0 0;padding-left:18px;list-style:disc}.est li{border:0;padding:2px 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tags span{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;font-size:13px}
+.occ{margin-top:12px;font-size:14px}.occ b{display:block}
+.tipo{display:inline-block;font-size:12px;color:var(--acc);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.lb{position:fixed;inset:0;background:#0d0b0bf2;display:flex;flex-direction:column;z-index:10}
+.lb[hidden]{display:none}
+.lbbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;color:#f2ede9}
+.lbbar button{font:600 14px Manrope,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #ffffff44;background:transparent;color:#fff;cursor:pointer}
+.lbbar button.p{background:#f2ede9;color:#161313}
+.lbw{flex:1;display:grid;place-items:center;padding:0 12px 16px;min-height:0}
+.lbw img{max-width:100%;max-height:calc(100dvh - 90px);border-radius:12px;object-fit:contain}
 footer{color:var(--mute);font-size:13px;padding:30px 0 50px}
 .msg{padding:80px 0;text-align:center;color:var(--mute)}
 </style>
@@ -50,6 +65,7 @@ footer{color:var(--mute);font-size:13px;padding:30px 0 50px}
 <div class="wrap">
   <header><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="14" cy="27" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="26" cy="27" r="3.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M16.4 24.6 27 10M23.6 24.6 13 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Asesor de estilo</span></header>
   <main id="app"><p class="msg">Cargando tu asesoría…</p></main>
+  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada"><div class="lbbar"><span id="lbt"></span><div><button type="button" class="p" id="lbdl">Descargar</button> <button type="button" id="lbx">Cerrar</button></div></div><div class="lbw" id="lbw"><img id="lbimg" alt=""></div></div>
   <footer>Esta página es personal. Las fotos se guardan de forma privada; si quieres que las borremos, díselo a tu salón.</footer>
 </div>
 <script>
@@ -69,13 +85,21 @@ async function load(){
   const pics=urls.map((u,i)=>({u,m:meta[i]||{}})).filter(p=>p.u);
   const items=a=>(a||[]).map(x=>'<li><b>'+esc(x.n)+'</b>'+(x.d?'<span>'+esc(x.d)+'</span>':'')+'</li>').join('');
   app.innerHTML='<div class="hero"><p class="k">Asesoría del '+esc(d.fecha||new Date(f.updated_at).toLocaleDateString('es-ES'))+'</p><h1>Hola, '+esc(f.nombre)+'</h1><p class="lead">Estos son los cortes y looks que vimos juntos en el salón, para que puedas volver a verlos con calma y decidir.</p>'+(d.forma?'<div class="shape">Rostro <b>'+esc(d.forma)+'</b>'+(d.formaTexto?' · '+esc(d.formaTexto):'')+'</div>':'')+'</div>'+
-   (pics.length?'<div class="gal">'+pics.map(p=>'<figure><img src="'+esc(p.u)+'" alt="'+esc(p.m.titulo||'')+'" loading="lazy"><figcaption>'+esc(p.m.titulo||'')+'<span>'+(p.m.tipo==='original'?'Tu foto':p.m.tipo==='look'?'Look':'Corte')+'</span></figcaption></figure>').join('')+'</div>':'')+
+   (d.estilo?'<div class="est"><h2>Tu informe de estilo</h2><p class="perfil">'+esc(d.estilo.perfil)+'</p><p style="margin:6px 0 0">'+esc(d.estilo.descripcion||'')+'</p>'+((d.estilo.consejos||[]).length?'<ul>'+d.estilo.consejos.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+((d.estilo.tipos||[]).length?'<p style="margin:14px 0 0;font-size:14px;color:var(--mute)">Tipo de vestimenta de tus looks</p><div class="tags">'+d.estilo.tipos.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+(d.estilo.ocasiones||[]).map(o=>'<p class="occ"><b>'+esc(o.n)+'</b>'+esc(o.t)+'</p>').join('')+'</div>':'')+
+   (pics.length?'<div class="gal">'+pics.map(p=>'<figure><img src="'+esc(p.u)+'" alt="'+esc(p.m.titulo||'')+'" loading="lazy" data-lb="'+esc(p.u)+'" data-lbt="'+esc(p.m.titulo||'')+'"><figcaption>'+esc(p.m.titulo||'')+'<span>'+(p.m.tipo==='original'||p.m.tipo==='cuerpo'?'Tu foto':p.m.tipo==='look'?'Look':'Corte')+'</span></figcaption></figure>').join('')+'</div>':'')+
    ((d.favoritos||[]).length?'<section><h2>Los cortes que te gustaron</h2><ul>'+items(d.favoritos)+'</ul></section>':'')+
    ((d.recomendados||[]).length?'<section><h2>Recomendados para tu rostro</h2><ul>'+items(d.recomendados)+'</ul></section>':'')+
-   ((d.looks||[]).length?'<section><h2>Tus looks</h2>'+d.looks.map(l=>'<div class="look"><h3>'+esc(l.title)+'</h3>'+(l.hair?'<p style="margin:0 0 6px;color:var(--mute);font-size:14px">Peinado: '+esc(l.hair)+'</p>':'')+'<ul>'+l.items.map(x=>'<li><b>'+esc(x.n)+'</b><span>'+esc(SLOT[x.slot]||'')+'</span>'+(/^https:\/\//.test(x.src||'')?' · <a href="'+esc(x.src)+'" target="_blank" rel="noopener">Ver en la tienda</a>':'')+'</li>').join('')+'</ul></div>').join('')+'</section>':'');
+   ((d.looks||[]).length?'<section><h2>Tus looks</h2>'+d.looks.map(l=>'<div class="look">'+(l.tipo?'<span class="tipo">'+esc(l.tipo)+'</span>':'')+'<h3>'+esc(l.title)+'</h3>'+(l.hair?'<p style="margin:0 0 6px;color:var(--mute);font-size:14px">Peinado: '+esc(l.hair)+'</p>':'')+'<ul>'+l.items.map(x=>'<li><b>'+esc(x.n)+'</b><span>'+esc(SLOT[x.slot]||'')+'</span>'+(/^https:\/\//.test(x.src||'')?' · <a href="'+esc(x.src)+'" target="_blank" rel="noopener">Ver en la tienda</a>':'')+'</li>').join('')+'</ul></div>').join('')+'</section>':'');
  }catch(e){app.innerHTML='<p class="msg">'+esc(e.message||'No se pudo cargar la ficha.')+'</p>'}
 }
 load();
+let lbU='',lbN='';
+const $=id=>document.getElementById(id);
+document.addEventListener('click',e=>{const im=e.target.closest('[data-lb]');if(!im)return;lbU=im.dataset.lb;lbN='estilo-'+(im.dataset.lbt||'foto').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)+'.png';$('lbimg').src=lbU;$('lbt').textContent=im.dataset.lbt||'';$('lb').hidden=false});
+const close=()=>{$('lb').hidden=true;$('lbimg').src=''};
+$('lbx').addEventListener('click',close);$('lbw').addEventListener('click',e=>{if(e.target===$('lbw'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('lbdl').addEventListener('click',async()=>{try{const bl=await (await fetch(lbU)).blob(),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=lbN;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(_){window.open(lbU,'_blank')}});
 }
 </script>
 </body>

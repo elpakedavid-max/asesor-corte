@@ -278,6 +278,7 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 .acc b{font-size:13px;color:var(--ink)}.acc span{font-size:11px;color:var(--mute);font-weight:400}
 .acc[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--bg))}
 .acc[aria-pressed=true] b::after{content:" ✓";color:var(--acc)}
+.mnav{display:flex;gap:6px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none}.mnav a{flex:0 0 auto;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--bg)}.mnav a:first-child{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cligrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:10px}
 .cc{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:84px;font:inherit;justify-content:stretch;cursor:pointer}
 .cc:hover{border-color:var(--ink)}
@@ -366,6 +367,7 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
   </section>
 </div>
 <div id="tab-moda" hidden>
+  <nav class="mnav" aria-label="Ir a"><a href="#accesorios" data-jump="accesorios">💍 Accesorios</a><a href="#looks" data-jump="lh2">Looks</a><a href="#comprar" data-jump="comprar">Dónde comprarlo</a><a href="#armario" data-jump="armario">Armario</a><a href="#moda-asesor" data-jump="moda-asesor">Asesor de estilo</a></nav>
   <ol class="steps" id="msteps"><li><b>1</b>Foto de cuerpo</li><li><b>2</b>Outfit</li><li><b>3</b>Looks</li></ol>
   <div class="grid">
     <section class="mirror" aria-label="Probador">
@@ -520,7 +522,7 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
     <div class="cligrid" id="cgrid"></div>
   </section>
 </div>
-  <footer class="foot">Las fotos se analizan en este dispositivo. Solo se envían a la IA al generar una prueba virtual, y solo se guardan en la ficha del cliente si él lo autoriza.</footer>
+  <footer class="foot"><span class="note" style="display:block;margin-bottom:4px">Versión 11-12 · accesorios</span>Las fotos se analizan en este dispositivo. Solo se envían a la IA al generar una prueba virtual, y solo se guardan en la ficha del cliente si él lo autoriza.</footer>
 </main>
 
 <div class="ov" id="sv" hidden role="dialog" aria-modal="true" aria-labelledby="svt">
@@ -1893,6 +1895,8 @@ $('accesorios').addEventListener('click',e=>{
 $('accbase').addEventListener('change',()=>{const c=accCands()[+$('accbase').value];if(!c)return;if(accState&&accState.steps.length&&!confirm('¿Empezar de nuevo con esta foto? Se quitan los accesorios puestos.')){renderAcc();return}accBase=c;accState=null;renderAcc()});
 $('accq').addEventListener('input',renderAcc);
 $('accauto').addEventListener('change',()=>{renderAcc();if($('accauto').checked)accRun()});
+
+document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$(a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}));
 renderModa();if(location.hash==='#moda')showTab('moda');if(location.hash==='#clientes')showTab('clientes');if(location.hash==='#ia')showTab('ia');
 }
 </script>

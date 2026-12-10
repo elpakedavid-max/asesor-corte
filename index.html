@@ -455,6 +455,7 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
           </div>
           <div class="btns"><button type="button" class="pri" data-iaspin="360">Vista 360° (5 ángulos nuevos)</button><button type="button" class="sec" data-iaspin="perf">Solo perfiles y espalda (3)</button></div>
         </div>
+        <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="lockchk" checked> Cara idéntica: conservar la cara real del cliente en todo lo que cree la IA</label>
         <p class="err" id="iaerr" role="alert"></p>
       </div>
     </div>
@@ -701,7 +702,7 @@ async function generate(name){
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.image)throw new Error(d.error||('Error '+r.status));
   if(!/^data:image\/(png|jpeg|webp);base64,/.test(d.image))throw new Error('Respuesta no válida');
-  gen[k]={url:d.image};
+  gen[k]={url:await faceLock(img.url,d.image)};
  }catch(e){gen[k]={err:e.message||'Sin conexión'};if(/cupo|429/i.test(gen[k].err))stopMsg='Se ha agotado el cupo gratuito de imágenes de hoy.'}
  renderAll();
 }
@@ -797,6 +798,66 @@ $('copy').addEventListener('click',async()=>{
 function resetClient(){pts=[];favs.clear();gen={};stopMsg='';running=false;closeView()}
 $('new').addEventListener('click',()=>{resetClient();resetModa();cur={...EMPTY};savedUrls=new Set();updChip();img=null;isDemo=false;autoMsg='';draw();analyse();window.scrollTo({top:0,behavior:'smooth'})});
 
+
+/* ---------- Cara idéntica: devuelve la cara real del cliente a la imagen creada por la IA ---------- */
+let flP=null;
+function getFL(){
+ if(!flP){const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  flP=(async()=>{const mp=await import(V+'/vision_bundle.mjs');const fs=await mp.FilesetResolver.forVisionTasks(V+'/wasm');
+   return mp.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'IMAGE',numFaces:1})})();
+  flP.catch(()=>{flP=null})}
+ return flP;
+}
+function lockOn(){try{return localStorage.getItem('faceLock')!=='0'}catch(_){return true}}
+const imgEl=u=>new Promise((ok,ko)=>{const im=new Image();if(!/^data:/.test(u))im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=ko;im.src=u});
+const OVAL=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const ANCH=[33,133,362,263,1,61,291,152,168,6];
+function simT(A,B){ // transformación (escala+giro+desplazamiento) que lleva los puntos A sobre B
+ const n=A.length;let ax=0,ay=0,bx=0,by=0;A.forEach((p,i)=>{ax+=p.x;ay+=p.y;bx+=B[i].x;by+=B[i].y});ax/=n;ay/=n;bx/=n;by/=n;
+ let sxx=0,sxy=0,va=0;A.forEach((p,i)=>{const x=p.x-ax,y=p.y-ay,u=B[i].x-bx,v=B[i].y-by;sxx+=x*u+y*v;sxy+=x*v-y*u;va+=x*x+y*y});
+ const a=sxx/va,b=sxy/va;return{a,b,tx:bx-(a*ax-b*ay),ty:by-(b*ax+a*ay)};
+}
+async function faceLock(srcUrl,outUrl){
+ if(!lockOn()||!srcUrl||!outUrl)return outUrl;
+ try{
+  const fl=await Promise.race([getFL(),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),15000))]);
+  const [si,oi]=await Promise.all([imgEl(srcUrl),imgEl(outUrl)]);
+  const cvs=im=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);return c};
+  const sc=cvs(si),oc=cvs(oi);
+  const ls=(fl.detect(sc).faceLandmarks||[])[0],lo=(fl.detect(oc).faceLandmarks||[])[0];
+  if(!ls||!lo)return outUrl;
+  const PS=i=>({x:ls[i].x*sc.width,y:ls[i].y*sc.height}),PO=i=>({x:lo[i].x*oc.width,y:lo[i].y*oc.height});
+  const yaw=P=>{const l=P(33),r=P(263),n=P(1),d=Math.hypot(r.x-l.x,r.y-l.y)||1;return((n.x-(l.x+r.x)/2)/d)};
+  if(Math.abs(yaw(PS)-yaw(PO))>0.13)return outUrl; // ángulo distinto (perfil, espalda…): no se toca
+  const T=simT(ANCH.map(PS),ANCH.map(PO));
+  const ed=Math.hypot(PO(263).x-PO(33).x,PO(263).y-PO(33).y);
+  // Contorno de la cara en la imagen creada, sin frente ni pelo (para no traer el peinado antiguo)
+  const browY=Math.min(...[70,63,105,66,107,336,296,334,293,300].map(i=>PO(i).y))-0.12*ed;
+  let poly=OVAL.map(PO).map(p=>({x:p.x,y:Math.max(p.y,browY)}));
+  const cx=poly.reduce((a,p)=>a+p.x,0)/poly.length,cy=poly.reduce((a,p)=>a+p.y,0)/poly.length;
+  poly=poly.map(p=>({x:cx+(p.x-cx)*0.9,y:cy+(p.y-cy)*0.93}));
+  // Cara real colocada sobre la nueva
+  const w=document.createElement('canvas');w.width=oc.width;w.height=oc.height;const wx=w.getContext('2d');
+  wx.setTransform(T.a,T.b,-T.b,T.a,T.tx,T.ty);wx.drawImage(sc,0,0);wx.setTransform(1,0,0,1,0,0);
+  // Igualar luz y color a la imagen nueva (zona central de la cara)
+  const xs=poly.map(p=>p.x),ys=poly.map(p=>p.y);
+  const bx=Math.max(0,Math.floor(Math.min(...xs))),by=Math.max(0,Math.floor(Math.min(...ys))),bw=Math.min(oc.width-bx,Math.ceil(Math.max(...xs))-bx),bh=Math.min(oc.height-by,Math.ceil(Math.max(...ys))-by);
+  if(bw<8||bh<8)return outUrl;
+  const A=wx.getImageData(bx,by,bw,bh),B=oc.getContext('2d').getImageData(bx,by,bw,bh);
+  const st=d=>{const m=[0,0,0],q=[0,0,0];let n=0;for(let i=0;i<d.length;i+=16){if(d[i+3]<200)continue;n++;for(let c=0;c<3;c++){m[c]+=d[i+c];q[c]+=d[i+c]*d[i+c]}}
+   return m.map((v,c)=>{const mu=v/Math.max(n,1);return[mu,Math.sqrt(Math.max(1,q[c]/Math.max(n,1)-mu*mu))]})};
+  const sa=st(A.data),sb=st(B.data),k=0.75;
+  for(let i=0;i<A.data.length;i+=4)for(let c=0;c<3;c++){const v=A.data[i+c],t=(v-sa[c][0])/sa[c][1]*sb[c][1]+sb[c][0];A.data[i+c]=Math.max(0,Math.min(255,v+(t-v)*k))}
+  wx.putImageData(A,bx,by);
+  // Máscara con bordes suaves (capas concéntricas, funciona también en iPhone)
+  const m=document.createElement('canvas');m.width=oc.width;m.height=oc.height;const mx=m.getContext('2d');
+  const N=14;mx.globalCompositeOperation='lighter';mx.fillStyle='#fff';
+  for(let j=0;j<N;j++){const f=1-j*0.018;mx.globalAlpha=1/N;mx.beginPath();poly.forEach((p,i)=>{const x=cx+(p.x-cx)*f,y=cy+(p.y-cy)*f;i?mx.lineTo(x,y):mx.moveTo(x,y)});mx.closePath();mx.fill()}
+  wx.globalCompositeOperation='destination-in';wx.drawImage(m,0,0);
+  oc.getContext('2d').drawImage(w,0,0);
+  return oc.toDataURL('image/jpeg',0.92);
+ }catch(e){console.warn('faceLock',e);return outUrl}
+}
 /* ---------- detección automática ---------- */
 async function detect(cv){
  const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
@@ -1048,7 +1109,7 @@ async function runLook(i){
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.image)throw new Error(d.error||('Error '+r.status));
   if(!/^data:image\/(png|jpeg|webp);base64,/.test(d.image))throw new Error('Respuesta no válida');
-  L.url=d.image;
+  L.url=await faceLock(L.spec.body.fromFace&&img?img.url:L.spec.body.url,d.image);
  }catch(e){L.err=e.message||'Sin conexión'}
  L.busy=false;renderLooks();renderView();
 }
@@ -1566,7 +1627,7 @@ async function iaRun(x){
   const k=Math.min(1,1024/Math.max(dims[0],dims[1])),w=Math.round(dims[0]*k/16)*16,h=Math.round(dims[1]*k/16)*16;
   const r=await api({tipo:'editar',modo:x.modo,texto:x.texto,image:d,w,h});
   if(!r.image)throw new Error('La IA no devolvió imagen.');
-  x.url=r.image;
+  x.url=(x.modo==='libre'&&/sonr|expres|maquill|barba|bigote|gafas|labio|ojos|cara|rostro|joven|edad|piel/i.test(x.texto))?r.image:await faceLock(x.src,r.image);
  }catch(e){x.err=e.message||'No se pudo crear.'}
  x.busy=false;renderIARes();
 }
@@ -1626,7 +1687,7 @@ async function spinRun(f){
   const k=Math.min(1,1024/Math.max(dims[0],dims[1]));
   const ref=spin.ref?await shrinkData(spin.ref,768):'';
   const r=await api({tipo:'editar',modo:'angulo',angulo:f.ang,image:d,ref_img:ref||undefined,w:Math.round(dims[0]*k/16)*16,h:Math.round(dims[1]*k/16)*16});
-  if(!r.image)throw new Error('La IA no devolvió imagen.');f.url=r.image;
+  if(!r.image)throw new Error('La IA no devolvió imagen.');f.url=await faceLock(spin.src,r.image);
  }catch(e){f.err=e.message||'No se pudo crear.'}
  f.busy=false;renderSpin();
 }
@@ -1659,6 +1720,10 @@ function renderRefs(){
 async function setRef(e){const f=e.target.files&&e.target.files[0];if(!f)return;try{const r=await shrink(f,1024);iaRef=r.url;$('iaerr').textContent=''}catch(_){$('iaerr').textContent='No se pudo leer esa foto. Prueba con otra o hazla con la cámara.'}e.target.value='';renderRefs()}
 $('refup').addEventListener('change',setRef);$('refcam').addEventListener('change',setRef);
 $('refx').addEventListener('click',()=>{iaRef=null;renderRefs()});
+
+window.__faceTest={faceLock,imgEl,OVAL,setFL:f=>{flP=Promise.resolve(f)}};
+$('lockchk').checked=lockOn();
+$('lockchk').addEventListener('change',e=>{try{localStorage.setItem('faceLock',e.target.checked?'1':'0')}catch(_){}});
 renderModa();if(location.hash==='#moda')showTab('moda');if(location.hash==='#clientes')showTab('clientes');if(location.hash==='#ia')showTab('ia');
 }
 </script>

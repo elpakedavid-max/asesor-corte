@@ -95,11 +95,15 @@ async function load(){
 load();
 let lbU='',lbN='';
 const $=id=>document.getElementById(id);
-document.addEventListener('click',e=>{const im=e.target.closest('[data-lb]');if(!im)return;lbU=im.dataset.lb;lbN='estilo-'+(im.dataset.lbt||'foto').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)+'.png';$('lbimg').src=lbU;$('lbt').textContent=im.dataset.lbt||'';$('lb').hidden=false});
+document.addEventListener('click',e=>{const im=e.target.closest('[data-lb]');if(!im)return;lbU=im.dataset.lb;lbN='estilo-'+(im.dataset.lbt||'foto').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)+'.png';$('lbimg').src=lbU;$('lbt').textContent=im.dataset.lbt||'';$('lb').hidden=false;lbF=null;lbP=fetch(lbU).then(r=>r.blob()).then(b=>(lbF=new File([b],lbN.replace(/\.png$/,'.'+((b.type.split('/')[1]||'jpg').replace('jpeg','jpg'))),{type:b.type||'image/jpeg'})));lbP.catch(()=>{})});
+let lbP=null;
 const close=()=>{$('lb').hidden=true;$('lbimg').src=''};
 $('lbx').addEventListener('click',close);$('lbw').addEventListener('click',e=>{if(e.target===$('lbw'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-$('lbdl').addEventListener('click',async()=>{try{const bl=await (await fetch(lbU)).blob(),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=lbN;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(_){window.open(lbU,'_blank')}});
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let lbF=null;
+if(IOS)$('lbdl').textContent='Guardar en Fotos';
+$('lbdl').addEventListener('click',async()=>{try{const f=lbF||await lbP;if(IOS&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(_){}return}const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}catch(_){window.open(lbU,'_blank')}});
 }
 </script>
 </body>

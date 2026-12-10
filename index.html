@@ -191,6 +191,18 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 .hseg{display:flex;flex-wrap:wrap;margin:6px 0 8px;border-radius:16px}
 .hseg button{flex:1 1 auto}
 #lookhair[hidden]{display:none}
+.scrollx{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}.scrollx button{flex:none}
+.cnt{display:inline-block;min-width:1.6em;font-size:11px;opacity:.7}
+.gcat{margin:18px 0 6px}.gch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:10px}
+.gch h3{font-size:22px}
+.grow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,170px);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.gc{scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}
+.gc.on{border-color:var(--acc)}
+.gc .tn{height:70px;border-radius:10px;background:var(--panel);display:grid;place-items:center}.gc .tn svg{width:50px;height:50px}
+.gc h4{margin:0;font:600 14px/1.25 Manrope,sans-serif}
+.gc p{margin:0;font-size:12px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.gc button{min-height:36px;padding:4px 10px;font-size:12px}
 .cligrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:10px}
 .cc{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:84px;font:inherit;justify-content:stretch;cursor:pointer}
 .cc:hover{border-color:var(--ink)}
@@ -353,10 +365,10 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
     <div class="shead"><div><h2 id="ah2">Armario</h2><p>Prendas listas para añadir al look.</p></div></div>
     <div class="filters">
       <input class="inp" id="gq" type="search" placeholder="Buscar: blazer, vestido, zapatillas…" aria-label="Buscar prenda">
-      <div class="chips" id="gs" role="group" aria-label="Tipo de prenda"></div>
+      <div class="chips scrollx" id="gs" role="group" aria-label="Tipo de prenda"></div>
     </div>
     <p class="note" id="gcount"></p>
-    <div class="catgrid" id="ggrid"></div>
+    <div id="ggrid"></div>
   </section>
 </div>
 <div id="tab-clientes" hidden>
@@ -776,7 +788,31 @@ const GAR=[
  {n:'Collar de perlas',slot:'accesorio',s:'m',d:'Collar de perlas corto.'},
  {n:'Reloj clásico de acero',slot:'accesorio',s:'u',d:'Reloj de acero con esfera blanca.'},
  {n:'Corbata de seda azul',slot:'accesorio',s:'h',d:'Corbata de seda azul noche.'},
- {n:'Sombrero fedora',slot:'accesorio',s:'u',d:'Sombrero fedora de fieltro camel.'}
+ {n:'Sombrero fedora',slot:'accesorio',s:'u',d:'Sombrero fedora de fieltro camel.'},
+ {n:'Jersey de ochos crudo',slot:'arriba',s:'u',d:'Jersey grueso de punto de ochos en color crudo.'},
+ {n:'Jersey de pico azul marino',slot:'arriba',s:'u',d:'Jersey fino de cuello en pico azul marino.'},
+ {n:'Sudadera con capucha negra',slot:'arriba',s:'u',d:'Sudadera de felpa negra con capucha.'},
+ {n:'Camisa de cuadros de franela',slot:'arriba',s:'u',d:'Camisa de franela de cuadros en tonos tierra.'},
+ {n:'Camisa Oxford azul celeste',slot:'arriba',s:'u',d:'Camisa Oxford azul celeste de cuello abotonado.'},
+ {n:'Camisa negra',slot:'arriba',s:'u',d:'Camisa negra lisa de corte entallado.'},
+ {n:'Camiseta de rayas marinera',slot:'arriba',s:'u',d:'Camiseta de rayas azul marino y blanco, manga larga.'},
+ {n:'Camiseta negra básica',slot:'arriba',s:'u',d:'Camiseta de algodón negra, corte recto.'},
+ {n:'Pantalón de cuero negro',slot:'abajo',s:'m',d:'Pantalón de piel negro de corte recto.'},
+ {n:'Pantalón cargo beige',slot:'abajo',s:'u',d:'Pantalón cargo beige con bolsillos laterales.'},
+ {n:'Chinos beige',slot:'abajo',s:'h',d:'Pantalón chino beige, corte recto.'},
+ {n:'Falda lápiz negra',slot:'abajo',s:'m',d:'Falda de tubo negra por la rodilla.'},
+ {n:'Falda vaquera midi',slot:'abajo',s:'m',d:'Falda vaquera midi con botones delante.'},
+ {n:'Vestido de lentejuelas',slot:'vestido',s:'m',d:'Vestido corto de lentejuelas plateadas.'},
+ {n:'Plumífero negro',slot:'abrigo',s:'u',d:'Abrigo acolchado negro de largo medio.'},
+ {n:'Cárdigan de punto beige',slot:'abrigo',s:'u',d:'Chaqueta de punto beige con botones.'},
+ {n:'Zapatos derby negros',slot:'calzado',s:'h',d:'Zapatos derby de piel negra.'},
+ {n:'Zapatillas negras de piel',slot:'calzado',s:'u',d:'Zapatillas minimalistas de piel negra.'},
+ {n:'Botas militares negras',slot:'calzado',s:'u',d:'Botas de cordones negras con suela gruesa.'},
+ {n:'Sandalias planas de piel',slot:'calzado',s:'m',d:'Sandalias planas de tiras de piel marrón.'},
+ {n:'Bolso de rafia',slot:'accesorio',s:'m',d:'Bolso de rafia natural con asas de piel.'},
+ {n:'Mochila de piel',slot:'accesorio',s:'u',d:'Mochila de piel negra minimalista.'},
+ {n:'Bufanda de lana gris',slot:'accesorio',s:'u',d:'Bufanda larga de lana gris.'},
+ {n:'Pendientes de aro dorados',slot:'accesorio',s:'m',d:'Pendientes de aro dorados medianos.'}
 ];
 const OCC={
  m:{Casual:['Camiseta básica blanca','Vaqueros rectos azul claro','Cazadora vaquera','Zapatillas blancas de piel','Gafas de sol de pasta'],Oficina:['Blusa de seda champán','Pantalón sastre negro','Blazer negro entallado','Mocasines negros','Bolso de mano negro'],Noche:['Vestido negro midi entallado','Zapatos de salón negros','Bolso de mano negro'],Evento:['Vestido largo de satén esmeralda','Sandalias de tacón doradas','Collar de perlas'],Verano:['Vestido floral de verano','Sandalias de tacón doradas','Gafas de sol de pasta']},
@@ -830,12 +866,22 @@ function renderLooks(){
  if(!looks.length){box.innerHTML='<p class="empty">Aún no hay looks. Elige un outfit y pulsa «Crear el look».</p>';return}
  box.innerHTML=looks.map((L,i)=>'<article class="lc"><button type="button" class="ph" data-look="'+i+'" aria-label="Ver '+esc(L.title)+'">'+(L.url?'<img src="'+esc(L.url)+'" alt="'+esc(L.title)+'">':L.busy?'<div class="shim">Vistiendo al cliente…</div>':gIcon((L.spec.items[0]||{}).slot))+(L.spec.hair?'<span class="tag">'+esc(L.spec.hair)+'</span>':'')+'</button><h3>'+esc(L.title)+'</h3><p>'+esc(L.spec.items.map(x=>x.n).join(' · '))+'</p>'+(L.err?'<p class="err">'+esc(L.err)+'</p>':'')+'<div class="btns"><button type="button" class="sec'+(L.fav?' fav':'')+'" data-lfav="'+i+'">'+(L.fav?'Le gusta ✓':'Le gusta')+'</button>'+(L.err?'<button type="button" class="pri" data-lre="'+i+'">Reintentar</button>':'')+(L.url?'<button type="button" class="pri" data-lshare="'+i+'">Compartir</button>':'')+'</div></article>').join('');
 }
+const GCATS=[['vestidos','Vestidos y monos',/^(vestido|mono)/],['trajes','Trajes',/^(traje|esmoquin)/],['vaqueros','Vaqueros',/^vaqueros/],['faldas','Faldas',/^(falda|minifalda)/],['pantalones','Pantalones y bermudas',/^(pantalon|chinos|bermuda)/],['blazers','Blazers y americanas',/^(blazer|americana)/],['abrigos','Abrigos y chaquetas',/^(abrigo|gabardina|chaqueta|cazadora|plumifero|cardigan)/],['camisas','Camisas y blusas',/^(camisa|blusa)/],['camisetas','Camisetas, polos y tops',/^(camiseta|polo|top)/],['jerseis','Jerséis y sudaderas',/^(jersey|sudadera)/],['zapatillas','Zapatillas',/^zapatilla/],['botas','Botas y botines',/^(bota|botin)/],['sandalias','Sandalias',/^sandalia/],['zapatos','Zapatos',/^(zapato|mocasin)/],['bolsos','Bolsos y mochilas',/^(bolso|mochila)/],['accesorios','Accesorios',/./]];
+const catOf=g=>(GCATS.find(c=>c[2].test(norm(g.n)))||GCATS[GCATS.length-1])[0];
+let gCat='';
+function garCard(g){const on=outfit[g.slot]&&outfit[g.slot].n===g.n;return'<article class="gc'+(on?' on':'')+'" title="'+esc(g.d)+'"><div class="tn">'+gIcon(g.slot)+'</div><h4>'+esc(g.n)+'</h4><p>'+esc(g.d)+'</p><button type="button" class="'+(on?'sec':'pri')+'" data-gar="'+esc(g.n)+'">'+(on?'En el look ✓':'Añadir')+'</button></article>'}
 function renderGar(){
  const q=norm($('gq').value.trim()),s=gsex();
- $('gs').innerHTML=[['','Todo']].concat(SLOTS.filter(([k])=>k!=='conjunto')).map(([k,l])=>'<button type="button" data-gs="'+k+'" aria-pressed="'+(gSlot===k)+'">'+esc(k==='vestido'?'Vestidos y conjuntos':k==='arriba'?'Arriba':k==='abajo'?'Abajo':k==='abrigo'?'Abrigos':k==='accesorio'?'Accesorios':l)+'</button>').join('');
- const list=GAR.filter(g=>(s==='u'||g.s===s||g.s==='u')&&(!gSlot||g.slot===gSlot)&&(!q||norm(g.n+' '+g.d).includes(q)));
- $('gcount').textContent=list.length+(list.length===1?' prenda':' prendas');
- $('ggrid').innerHTML=list.length?list.map(g=>{const on=outfit[g.slot]&&outfit[g.slot].n===g.n;return'<article class="ci'+(on?' on':'')+'"><div class="tn">'+gIcon(g.slot)+'</div><div><h3>'+esc(g.n)+'</h3><div class="meta">'+esc(SLOTN[g.slot])+'</div><p>'+esc(g.d)+'</p><button type="button" class="'+(on?'sec':'pri')+'" data-gar="'+esc(g.n)+'">'+(on?'En el look ✓':'Añadir al look')+'</button></div></article>'}).join(''):'<p class="empty" style="background:var(--bg);padding:16px">No hay prendas con esos filtros.</p>';
+ const base=GAR.filter(g=>(s==='u'||g.s===s||g.s==='u')&&(!gSlot||g.slot===gSlot));
+ const counts={};base.forEach(g=>{const c=catOf(g);counts[c]=(counts[c]||0)+1});
+ const cats=GCATS.filter(c=>counts[c[0]]);
+ if(gCat&&!counts[gCat])gCat='';
+ $('gs').innerHTML='<button type="button" data-gs="" aria-pressed="'+(!gCat)+'">Todo</button>'+cats.map(c=>'<button type="button" data-gs="'+c[0]+'" aria-pressed="'+(gCat===c[0])+'">'+esc(c[1])+' <span class="cnt">'+counts[c[0]]+'</span></button>').join('');
+ const list=base.filter(g=>(!gCat||catOf(g)===gCat)&&(!q||norm(g.n+' '+g.d).includes(q)));
+ $('gcount').innerHTML=(gSlot?'Mostrando prendas de <b>'+esc(SLOTN[gSlot].toLowerCase())+'</b> · <button type="button" class="linkbtn" data-gslotx="1">Ver todo el armario</button> · ':'')+list.length+(list.length===1?' prenda':' prendas');
+ if(!list.length){$('ggrid').innerHTML='<p class="empty">No hay prendas con esos filtros.</p>';return}
+ if(gCat||q){$('ggrid').innerHTML='<div class="ggrid">'+list.map(garCard).join('')+'</div>';return}
+ $('ggrid').innerHTML=cats.map(c=>{const it=list.filter(g=>catOf(g)===c[0]);return it.length?'<div class="gcat"><div class="gch"><h3>'+esc(c[1])+' <span class="cnt">'+it.length+'</span></h3>'+(it.length>3?'<button type="button" class="linkbtn" data-gs="'+c[0]+'">Ver todos</button>':'')+'</div><div class="grow">'+it.map(garCard).join('')+'</div></div>':''}).join('');
 }
 function renderModa(){renderBody();renderOcc();renderSlots();renderHairSel();renderLooks();renderGar();if(typeof renderAdvisor==='function')renderAdvisor()}
 
@@ -861,9 +907,10 @@ $('tab-moda').addEventListener('change',async e=>{
 $('tab-moda').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.occ){const set=(OCC[gsex()==='h'?'h':'m'])[b.dataset.occ];outfit={};set.forEach(n=>{const g=GAR.find(x=>x.n===n);if(g)outfit[g.slot]={n:g.n,d:g.d}});occ=b.dataset.occ;$('lookerr').textContent='';renderModa();return}
- if(b.dataset.pick){gSlot=b.dataset.pick;renderGar();$('armario').scrollIntoView({behavior:'smooth'});return}
+ if(b.dataset.pick){gSlot=b.dataset.pick;gCat='';renderGar();$('armario').scrollIntoView({behavior:'smooth'});return}
  if(b.dataset.del){delete outfit[b.dataset.del];occ='';renderModa();return}
- if(b.dataset.gs!==undefined){gSlot=b.dataset.gs;renderGar();return}
+ if(b.dataset.gs!==undefined){gCat=b.dataset.gs;renderGar();$('gs').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ if(b.dataset.gslotx){gSlot='';renderGar();return}
  if(b.dataset.gar){const g=GAR.find(x=>x.n===b.dataset.gar);if(outfit[g.slot]&&outfit[g.slot].n===g.n){delete outfit[g.slot];occ='';renderModa()}else setPiece(g.slot,{n:g.n,d:g.d});return}
  if(b.dataset.look!==undefined){openLook(+b.dataset.look);return}
  if(b.dataset.lfav!==undefined){const L=looks[+b.dataset.lfav];L.fav=!L.fav;renderLooks();return}
@@ -1211,21 +1258,33 @@ $('moda-asesor').addEventListener('click',e=>{
 $('sex').addEventListener('change',renderAdvisor);
 
 /* ---------- ampliar y descargar ---------- */
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const fileCache=new Map();
+function dataToFile2(u,name){const m=/^data:([^;]+);base64,(.*)$/.exec(u);const bin=atob(m[2]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);const ext=(m[1].split('/')[1]||'png').replace('jpeg','jpg');return new File([a],name.replace(/\.\w+$/,'')+'.'+ext,{type:m[1]})}
+async function getFile(url,name){
+ if(/^data:/.test(url))return dataToFile2(url,name);
+ if(fileCache.has(url))return fileCache.get(url);
+ const bl=await (await fetch(url)).blob(),f=new File([bl],name.replace(/\.\w+$/,'')+'.'+((bl.type.split('/')[1]||'jpg').replace('jpeg','jpg')),{type:bl.type||'image/jpeg'});
+ fileCache.set(url,f);return f;
+}
+function prefetch(url,name){if(url&&!/^data:/.test(url))getFile(url,name).catch(()=>{})}
 async function download(url,name){
  try{
-  let href=url,tmp='';
-  if(!/^data:/.test(url)){const bl=await (await fetch(url)).blob();href=tmp=URL.createObjectURL(bl)}
-  const a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove();
-  if(tmp)setTimeout(()=>URL.revokeObjectURL(tmp),4000);
+  const f=(/^data:/.test(url)||fileCache.has(url))?await getFile(url,name):await getFile(url,name);
+  // En iPhone/iPad, Safari no descarga bien: se abre el menú del sistema con «Guardar imagen»
+  if(IOS&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),30000);
  }catch(_){window.open(url,'_blank')}
 }
 const fname=t=>'estilo-'+norm(t||'foto').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)+'.png';
 let lbUrl='',lbName='';
-function openLB(url,title){lbUrl=url;lbName=fname(title);$('lbimg').src=url;$('lbimg').alt=title||'';$('lbt').textContent=title||'Foto';$('lb').hidden=false;document.body.style.overflow='hidden';$('lbx').focus()}
+function openLB(url,title){lbUrl=url;lbName=fname(title);prefetch(url,lbName);$('lbimg').src=url;$('lbimg').alt=title||'';$('lbt').textContent=title||'Foto';$('lb').hidden=false;document.body.style.overflow='hidden';$('lbx').focus()}
 function closeLB(){$('lb').hidden=true;$('lbimg').src='';if($('ov').hidden&&$('sv').hidden&&$('cd').hidden)document.body.style.overflow=''}
 $('lbx').addEventListener('click',closeLB);$('lb').addEventListener('click',e=>{if(e.target===$('lb')||e.target===$('lbwrap'))closeLB()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lb').hidden)closeLB()},true);
 $('lbdl').addEventListener('click',()=>download(lbUrl,lbName));
+if(IOS){$('lbdl').textContent='Guardar en Fotos';$('ovdl').textContent='Guardar en Fotos'}
 $('ovdl').addEventListener('click',()=>{
  if(typeof view==='object'&&view){const L=looks[view.look];if(L&&L.url)download(L.url,fname(L.title));return}
  const g=gen[keyOf(view)];if(g&&g.url)download(g.url,fname(view));
@@ -1245,7 +1304,7 @@ async function shareImg(url,title){
   let file=null;
   if(/^data:/.test(url))file=dataToFile(url,name);
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title,text:txt});return}
-  if(!file&&navigator.share){const bl=await (await fetch(url)).blob();const f=new File([bl],name,{type:bl.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title,text:txt});return}}
+  if(!file&&navigator.share){const f=await getFile(url,name);if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title,text:txt});return}}
   if(navigator.share){await navigator.share({title,text:txt,url:cur.token?fichaUrl(cur.token):undefined});return}
  }catch(e){if(e&&e.name==='AbortError')return}
  shareFallback(url,title,txt);

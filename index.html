@@ -182,6 +182,9 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 #lbimg{max-width:100%;max-height:calc(100dvh - 90px);border-radius:12px;object-fit:contain}
 [data-lb]{cursor:zoom-in}
 .ovbox{width:min(640px,100%)}
+.codebar{background:var(--panel);border-bottom:1px solid var(--line)}
+.codebar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px;font-size:14px}
+.codebar input{max-width:220px}
 .cligrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:10px}
 .cc{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:84px;font:inherit;justify-content:stretch;cursor:pointer}
 .cc:hover{border-color:var(--ink)}
@@ -218,6 +221,7 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
   </div>
 </header>
 
+<div class="codebar" id="codebar" hidden><div class="wrap"><span>Para usar la IA en este dispositivo, escribe el <b>código del salón</b> (solo la primera vez):</span><input class="inp" id="code4" type="password" autocomplete="off" placeholder="Código del salón" aria-label="Código del salón"><button type="button" class="pri" id="code4ok">Guardar</button></div></div>
 <main class="wrap">
 <div id="tab-pelo">
   <ol class="steps" id="steps"><li><b>1</b>Foto</li><li><b>2</b>Análisis facial</li><li><b>3</b>Propuestas</li></ol>
@@ -569,7 +573,7 @@ const keyOf=n=>n+'|'+$('color').value;
 function canGen(){
  if(!img)return'Primero haz una foto del cliente.';
  if(isDemo)return'La cara de ejemplo es un dibujo: haz una foto real para la prueba virtual.';
- if(!$('code').value.trim())return'Escribe el código del salón en Preferencias para activar la prueba virtual.';
+ if(!$('code').value.trim())return'Falta el código del salón: escríbelo en la barra de arriba.';
  return'';
 }
 async function generate(name){
@@ -852,7 +856,7 @@ $('tab-moda').addEventListener('click',e=>{
 function lookWhy(){
  if(!body)return'Primero haz la foto de cuerpo del cliente.';
  if(!Object.keys(outfit).length)return'Elige al menos una prenda.';
- if(!$('code').value.trim())return'Escribe el código del salón en su recuadro (sección Tiendas o Preferencias).';
+ if(!$('code').value.trim())return'Falta el código del salón: escríbelo en la barra de arriba.';
  return'';
 }
 function makeLook(){
@@ -920,7 +924,7 @@ function addOwn(slot,piece){
 async function addFromLink(){
  const url=$('lurl').value.trim();if(!url){$('lmsg').textContent='Pega el enlace de la prenda o su foto.';return}
  if(!/^https:\/\//i.test(url)){$('lmsg').textContent='El enlace debe empezar por https://';return}
- if(!$('code').value.trim()){$('lmsg').textContent='Escribe el código del salón en su recuadro (sección Tiendas o Preferencias).';return}
+ if(!$('code').value.trim()){$('lmsg').textContent='Falta el código del salón: escríbelo en la barra de arriba.';return}
  const b=$('ladd');b.disabled=true;b.textContent='Leyendo la tienda…';$('lmsg').textContent='';
  try{
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','x-salon-code':$('code').value.trim()},body:JSON.stringify({tipo:'prenda',url})});
@@ -953,7 +957,9 @@ async function onPaste(e){
 $('pastebox').addEventListener('paste',e=>{e.stopPropagation();onPaste(e)});
 document.addEventListener('paste',e=>{if(tab==='moda'&&!/INPUT|TEXTAREA/.test(e.target.tagName))onPaste(e)});
 
-function syncCode(v){$('code').value=v;$('code2').value=v;$('code3').value=v;store('salonCode',v);$('code2wrap').hidden=!!v&&document.activeElement!==$('code2');$('code3wrap').hidden=!!v}
+function syncCode(v){$('code').value=v;$('code2').value=v;$('code3').value=v;store('salonCode',v);$('code2wrap').hidden=!!v&&document.activeElement!==$('code2');$('code3wrap').hidden=!!v;$('code4').value=v;$('codebar').hidden=!!v}
+$('code4ok').addEventListener('click',()=>{const v=$('code4').value.trim();if(v){syncCode(v);if(tab==='clientes')loadClients()}});
+$('code4').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('code4ok').click()}});
 $('code3').addEventListener('change',()=>{syncCode($('code3').value.trim());if(tab==='clientes')loadClients()});
 $('code2').addEventListener('change',()=>syncCode($('code2').value.trim()));
 $('code').addEventListener('change',()=>syncCode($('code').value.trim()));

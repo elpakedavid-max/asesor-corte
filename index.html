@@ -239,6 +239,12 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 .iacard .ph{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--panel);display:block;width:100%;padding:0;border:0}
 .iacard .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .iacard p{font-size:13px;color:var(--mute);margin:8px 0}
+.refs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.refs figure{margin:0}
+.refs .rph{aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--panel);display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center;padding:0;border:1px dashed var(--line)}
+.refs .rph img{width:100%;height:100%;object-fit:cover}
+.refs figcaption{font-size:12px;margin:6px 0}.refs figcaption b{display:block;font-size:13px}.refs figcaption span{color:var(--mute)}
+.refs .btns .btn,.refs .btns button{min-height:36px;padding:6px 12px;font-size:13px}
 .spin{margin-top:28px;border:1px solid var(--line);border-radius:18px;padding:16px;max-width:560px}
 .spin .stage{position:relative;aspect-ratio:3/4;max-height:520px;margin:0 auto;border-radius:14px;overflow:hidden;background:var(--panel);touch-action:pan-y;cursor:grab;user-select:none}
 .spin .stage img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
@@ -442,6 +448,11 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
         <div class="btns" style="margin-top:10px"><button type="button" class="pri" id="iago">Crear con IA</button></div></div>
         <div id="iaangwrap" hidden>
           <p class="note" style="margin:0 0 10px">La IA dibuja a la misma persona, con el mismo peinado y la misma ropa, vista desde otros ángulos. Con todas las vistas puedes girarla como en una vista 360°. Mejor con una foto de cuerpo entero.</p>
+          <div class="refs">
+            <figure><div class="rph" id="reffront"></div><figcaption><b>De frente</b><span>La foto elegida (look, corte…)</span></figcaption></figure>
+            <figure><div class="rph" id="refside"></div><figcaption><b>De perfil</b><span>Foto real del cliente de lado. Opcional, pero sale mucho más exacto.</span></figcaption>
+              <div class="btns"><label class="btn sec">Hacer o subir foto<input type="file" accept="image/*" capture="environment" id="refup" hidden></label><button type="button" class="sec" id="refx" hidden>Quitar</button></div></figure>
+          </div>
           <div class="btns"><button type="button" class="pri" data-iaspin="360">Vista 360° (5 ángulos nuevos)</button><button type="button" class="sec" data-iaspin="perf">Solo perfiles y espalda (3)</button></div>
         </div>
         <p class="err" id="iaerr" role="alert"></p>
@@ -1054,7 +1065,7 @@ function renderLookView(){
 function showTab(t){tab=t;['pelo','moda','ia','clientes'].forEach(x=>{$('tab-'+x).hidden=t!==x});$('modeseg').hidden=t!=='pelo';document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab===t));try{history.replaceState(null,'','#'+(t==='pelo'?'peinado':t))}catch(_){};if(t==='moda')renderModa();if(t==='clientes')loadClients();if(t==='ia')renderIA();window.scrollTo({top:0})}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 $('sex').addEventListener('change',()=>{renderHairSel();renderGar()});
-function resetModa(){body=null;outfit={};looks=[];iaOut=[];iaUps=[];iaSel=null;spin=null;if(typeof stopSpin==='function')stopSpin();occ='';advTouched=false;$('lookerr').textContent='';renderModa()}
+function resetModa(){body=null;outfit={};looks=[];iaOut=[];iaUps=[];iaSel=null;iaRef=null;spin=null;if(typeof stopSpin==='function')stopSpin();occ='';advTouched=false;$('lookerr').textContent='';renderModa()}
 
 /* ---------- tiendas ---------- */
 const SHOPS=[['Zara','https://www.zara.com/es/','Tendencia'],['Mango','https://shop.mango.com/es','Tendencia'],['Massimo Dutti','https://www.massimodutti.com/es/','Clásico elegante'],['COS','https://www.cos.com/es-es','Minimalista'],['Arket','https://www.arket.com/es-es','Básicos de calidad'],['& Other Stories','https://www.stories.com/es-es','Femenino'],['El Corte Inglés','https://www.elcorteingles.es/moda/','Grandes almacenes'],['Sfera','https://www.sfera.es','Asequible'],['Uniqlo','https://www.uniqlo.com/es/es/','Básicos'],['Bimba y Lola','https://www.bimbaylola.com','Bolsos y accesorios'],['Purificación García','https://www.purificaciongarcia.com','Firma española'],['Adolfo Domínguez','https://www.adolfodominguez.com','Firma española'],['Scalpers','https://scalperscompany.com','Hombre y mujer'],['El Ganso','https://www.elganso.com','Casual elegante'],['Ralph Lauren','https://www.ralphlauren.es','Clásico'],['Zalando','https://www.zalando.es','Multimarca'],['Farfetch','https://www.farfetch.com/es/','Lujo'],['Mytheresa','https://www.mytheresa.com/es/es/','Lujo'],['Net-a-Porter','https://www.net-a-porter.com/es-es/','Lujo']];
@@ -1537,7 +1548,7 @@ function renderIA(){
  $('iapick').innerHTML=c.length?c.map((x,i)=>'<button type="button" data-iasel="'+i+'" aria-pressed="'+(iaSel&&iaSel.url===x.url)+'" aria-label="Usar '+esc(x.t)+'"><img src="'+esc(x.url)+'" alt=""><span>'+esc(x.t)+'</span></button>').join(''):'<p class="empty">Todavía no hay fotos en esta sesión. Crea un look o un corte, o sube una foto.</p>';
  $('iaprev').innerHTML=iaSel?'<img src="'+esc(iaSel.url)+'" alt="'+esc(iaSel.t)+'" data-lb="'+esc(iaSel.url)+'" data-lbt="'+esc(iaSel.t)+'">':'<p class="empty">Elige una foto a la izquierda.</p>';
  document.querySelectorAll('[data-iam]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.iam===iaMode));
- $('iatxtwrap').hidden=iaMode==='angulo';$('iaangwrap').hidden=iaMode!=='angulo';
+ $('iatxtwrap').hidden=iaMode==='angulo';renderRefs();$('iaangwrap').hidden=iaMode!=='angulo';
  if(iaMode!=='angulo')$('iapre').innerHTML=IAPRE[iaMode].map(t=>'<button type="button" data-iapre="'+esc(t)+'" aria-pressed="false">'+esc(t)+'</button>').join('');
  $('iatxt').placeholder=iaMode==='fondo'?'Ej.: en una terraza de Puerto Banús al atardecer, con yates y luz dorada':'Ej.: ponle luz de estudio y que parezca la portada de una revista';
  $('iago').textContent=iaMode==='fondo'?'Crear el fondo con IA':'Hacer el retoque con IA';
@@ -1613,7 +1624,8 @@ async function spinRun(f){
   const d=await shrinkData(spin.src,1024);
   const dims=await new Promise(r=>{const im=new Image();im.onload=()=>r([im.width,im.height]);im.onerror=()=>r([768,960]);im.src=d});
   const k=Math.min(1,1024/Math.max(dims[0],dims[1]));
-  const r=await api({tipo:'editar',modo:'angulo',angulo:f.ang,image:d,w:Math.round(dims[0]*k/16)*16,h:Math.round(dims[1]*k/16)*16});
+  const ref=spin.ref?await shrinkData(spin.ref,768):'';
+  const r=await api({tipo:'editar',modo:'angulo',angulo:f.ang,image:d,ref_img:ref||undefined,w:Math.round(dims[0]*k/16)*16,h:Math.round(dims[1]*k/16)*16});
   if(!r.image)throw new Error('La IA no devolvió imagen.');f.url=r.image;
  }catch(e){f.err=e.message||'No se pudo crear.'}
  f.busy=false;renderSpin();
@@ -1623,7 +1635,7 @@ async function spinGo(kind){
  if(!$('code').value.trim()){$('iaerr').textContent='Falta el código del salón: escríbelo arriba.';return}
  $('iaerr').textContent='';stopSpin();
  const angs=kind==='360'?['tq_der','perfil_der','espalda','perfil_izq','tq_izq']:['perfil_der','espalda','perfil_izq'];
- spin={kind,src:iaSel.url,fav:false,frames:[{ang:'frente',url:iaSel.url}].concat(angs.map(a=>({ang:a,busy:true})))};spinIx=0;renderSpin();
+ spin={kind,src:iaSel.url,ref:iaRef,fav:false,frames:[{ang:'frente',url:iaSel.url}].concat(angs.map(a=>({ang:a,busy:true})))};spinIx=0;renderSpin();
  $('iaspinbox').scrollIntoView({behavior:'smooth',block:'start'});
  for(const f of spin.frames.slice(1))await spinRun(f); // de uno en uno, para no agotar el cupo
 }
@@ -1636,6 +1648,16 @@ $('tab-ia').addEventListener('click',async e=>{
  if(b.dataset.spinfav){spin.fav=!spin.fav;renderSpin();return}
  if(b.dataset.spinre){for(const f of spin.frames.filter(f=>f.err))await spinRun(f);return}
 });
+
+let iaRef=null; // foto real de perfil del cliente
+function renderRefs(){
+ if(!$('reffront'))return;
+ $('reffront').innerHTML=iaSel?'<img src="'+esc(iaSel.url)+'" alt="Foto de frente">':'Elige una foto arriba';
+ $('refside').innerHTML=iaRef?'<img src="'+esc(iaRef)+'" alt="Foto de perfil">':'Sin foto de perfil';
+ $('refx').hidden=!iaRef;
+}
+$('refup').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const r=await shrink(f,1024);e.target.value='';iaRef=r.url;renderRefs()});
+$('refx').addEventListener('click',()=>{iaRef=null;renderRefs()});
 renderModa();if(location.hash==='#moda')showTab('moda');if(location.hash==='#clientes')showTab('clientes');if(location.hash==='#ia')showTab('ia');
 }
 </script>

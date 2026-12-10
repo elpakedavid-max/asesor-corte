@@ -263,6 +263,21 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 .spin .thumbs button[aria-pressed=true]{border-color:var(--acc)}
 .spin .thumbs img{width:100%;height:100%;object-fit:cover}
 .spin .thumbs .shim{font-size:9px;padding:2px}
+.accgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+@media(max-width:760px){.accgrid{grid-template-columns:1fr}}
+.accprev{position:sticky;top:8px}
+@media(max-width:760px){.accprev{position:static}}
+.accimg{position:relative;aspect-ratio:3/4;max-height:520px;border-radius:16px;overflow:hidden;background:var(--panel);margin:10px 0;display:grid;place-items:center}
+.accimg img{width:100%;height:100%;object-fit:cover;display:block}
+.accimg .busy{position:absolute;left:10px;right:10px;bottom:10px;background:#000b;color:#fff;font-size:13px;padding:8px 12px;border-radius:12px}
+#accon button{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#accon button.wait{background:transparent;color:var(--mute);border-style:dashed}
+#acccat{margin-bottom:12px}
+.acclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:640px;overflow:auto;padding:2px}
+.acc{text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:64px;font-weight:500}
+.acc b{font-size:13px;color:var(--ink)}.acc span{font-size:11px;color:var(--mute);font-weight:400}
+.acc[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--bg))}
+.acc[aria-pressed=true] b::after{content:" ✓";color:var(--acc)}
 .cligrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:10px}
 .cc{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:84px;font:inherit;justify-content:stretch;cursor:pointer}
 .cc:hover{border-color:var(--ink)}
@@ -419,6 +434,25 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
     <div class="shead"><div><h2 id="lh2">Looks del cliente</h2><p id="lsub">Cada look combina la ropa elegida y el peinado sobre su foto de cuerpo.</p></div></div>
     <div class="look" id="looks"></div>
     <div class="bar2"><button type="button" class="pri" id="copy2">Copiar resumen para WhatsApp</button><span class="note">Incluye los cortes y los looks marcados con «Le gusta».</span></div>
+  </section>
+
+  <section class="sect" id="accesorios" aria-labelledby="xh2">
+    <div class="shead"><div><h2 id="xh2">Accesorios</h2><p>Toca los accesorios y se le van poniendo sobre la foto, uno encima de otro: sombreros, gorras, gafas, joyas, relojes, bolsos, cinturones…</p></div></div>
+    <div class="accgrid">
+      <div class="accprev">
+        <label class="f">Ponérselos a<select class="inp" id="accbase"></select></label>
+        <div class="accimg" id="accimg"><p class="empty">Crea un look o haz la foto de cuerpo para empezar.</p></div>
+        <div class="chips" id="accon" aria-label="Accesorios puestos"></div>
+        <label class="note" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="accauto" checked> Ponerlos automáticamente al elegirlos</label>
+        <div class="btns" id="accbtns"></div>
+        <p class="err" id="accerr" role="alert"></p>
+      </div>
+      <div>
+        <input class="inp" id="accq" type="search" placeholder="Buscar: reloj, perlas, fedora, aviador…" aria-label="Buscar accesorio" style="border-radius:999px;padding:0 18px;margin-bottom:10px">
+        <div class="chips" id="acccat" role="group" aria-label="Tipo de accesorio"></div>
+        <div class="acclist" id="acclist"></div>
+      </div>
+    </div>
   </section>
 
   <section class="sect" id="comprar" aria-labelledby="bh2">
@@ -1028,6 +1062,7 @@ function renderHairSel(){
  hairNote();
 }
 function renderLooks(){
+ try{renderAcc()}catch(_){}
  const box=$('looks');
  if(!looks.length){box.innerHTML='<p class="empty">Aún no hay looks. Elige un outfit y pulsa «Crear el look».</p>';return}
  box.innerHTML=looks.map((L,i)=>'<article class="lc"><button type="button" class="ph" data-look="'+i+'" aria-label="Ver '+esc(L.title)+'">'+(L.url?'<img src="'+esc(L.url)+'" alt="'+esc(L.title)+'">':L.busy?'<div class="shim">Vistiendo al cliente…</div>':gIcon((L.spec.items[0]||{}).slot))+(L.spec.hair?'<span class="tag">'+esc(L.spec.hair)+'</span>':'')+'</button><h3>'+esc(L.title)+'</h3><p>'+esc(L.spec.items.map(x=>x.n).join(' · '))+'</p>'+(L.err?'<p class="err">'+esc(L.err)+'</p>':'')+'<div class="btns"><button type="button" class="sec'+(L.fav?' fav':'')+'" data-lfav="'+i+'">'+(L.fav?'Le gusta ✓':'Le gusta')+'</button>'+(L.err?'<button type="button" class="pri" data-lre="'+i+'">Reintentar</button>':'')+(L.url?'<button type="button" class="pri" data-lshare="'+i+'">Compartir</button>':'')+(L.url?'<button type="button" class="sec" data-lia="'+i+'">Cambiar fondo</button><button type="button" class="sec" data-lia="'+i+'" data-liam="angulo">360°</button>':'')+'<button type="button" class="sec" data-lbuy="'+i+'">Dónde comprar</button></div></article>').join('');
@@ -1049,7 +1084,7 @@ function renderGar(){
  if(gCat||q){$('ggrid').innerHTML='<div class="ggrid">'+list.map(garCard).join('')+'</div>';return}
  $('ggrid').innerHTML=cats.map(c=>{const it=list.filter(g=>catOf(g)===c[0]);return it.length?'<div class="gcat"><div class="gch"><h3>'+esc(c[1])+' <span class="cnt">'+it.length+'</span></h3>'+(it.length>3?'<button type="button" class="linkbtn" data-gs="'+c[0]+'">Ver todos</button>':'')+'</div><div class="grow">'+it.map(garCard).join('')+'</div></div>':''}).join('');
 }
-function renderModa(){renderBody();renderOcc();renderSlots();renderHairSel();renderLooks();renderGar();if(typeof renderBuy==='function')renderBuy();if(typeof renderAdvisor==='function')renderAdvisor()}
+function renderModa(){try{renderAcc()}catch(_){}renderBody();renderOcc();renderSlots();renderHairSel();renderLooks();renderGar();if(typeof renderBuy==='function')renderBuy();if(typeof renderAdvisor==='function')renderAdvisor()}
 
 async function shrink(file,max){
  return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res({url:cv.toDataURL('image/jpeg',.86),w:cv.width,h:cv.height})};im.onerror=rej;im.src=u});
@@ -1783,6 +1818,81 @@ async function realGo(){
 window.__faceTest={faceLock,imgEl,OVAL,setFL:f=>{flP=Promise.resolve(f)}};
 $('lockchk').checked=lockOn();
 $('lockchk').addEventListener('change',e=>{try{localStorage.setItem('faceLock',e.target.checked?'1':'0')}catch(_){}});
+
+/* ---------- Accesorios: se van poniendo uno encima de otro sobre la foto ---------- */
+// [categoría, nombre, descripción, sexo m/h/u, zona c=cabeza/cara]
+const ACC_CATS=[['sombreros','Sombreros'],['gorras','Gorras y boinas'],['gafas','Gafas'],['pendientes','Pendientes'],['collares','Collares y gargantillas'],['pulseras','Pulseras'],['relojes','Relojes'],['anillos','Anillos'],['bolsos','Bolsos y mochilas'],['cinturones','Cinturones'],['cuello','Pañuelos, bufandas y corbatas'],['pelo','Para el pelo'],['otros','Guantes, broches y más']];
+const ACC=[
+['sombreros','Fedora de fieltro','ala media, cinta de grosgrain','u','c'],['sombreros','Panamá de paja','paja natural con cinta negra','u','c'],['sombreros','Pamela','ala muy ancha y flexible, elegante','m','c'],['sombreros','Canotier','paja rígida, copa plana, cinta','u','c'],['sombreros','Bombín','copa redonda de fieltro negro','u','c'],['sombreros','Sombrero cordobés','ala plana y copa baja, negro','u','c'],['sombreros','Sombrero de ala ancha de lana','camel, estilo bohemio','m','c'],['sombreros','Trilby','ala corta, de tweed gris','h','c'],['sombreros','Sombrero cowboy','piel marrón, ala curvada','u','c'],['sombreros','Sombrero de pescador (bucket)','algodón, ala caída','u','c'],['sombreros','Tocado de fiesta','pequeño, con plumas y redecilla','m','c'],['sombreros','Turbante de seda','estampado, anudado delante','m','c'],
+['gorras','Gorra de béisbol','algodón lisa, visera curva','u','c'],['gorras','Gorra de béisbol con logo bordado','visera curva, ajustable','u','c'],['gorras','Gorra plana trucker','visera recta, rejilla trasera','u','c'],['gorras','Boina francesa','lana, ladeada','u','c'],['gorras','Gorra plana inglesa','tweed, estilo Peaky','h','c'],['gorras','Gorro de punto (beanie)','canalé, con vuelta','u','c'],['gorras','Gorro de lana con pompón','punto trenzado','u','c'],['gorras','Gorra de capitán','marinera, con visera negra','u','c'],['gorras','Visera de tenis','blanca, sin copa','u','c'],
+['gafas','Gafas de sol aviador','montura dorada, cristal degradado','u','c'],['gafas','Gafas de sol wayfarer','pasta negra','u','c'],['gafas','Gafas de sol ojo de gato','pasta negra, estilo retro','m','c'],['gafas','Gafas de sol redondas','metal fino, estilo vintage','u','c'],['gafas','Gafas de sol oversize','pasta de carey, grandes','m','c'],['gafas','Gafas de sol cuadradas','pasta gruesa negra','u','c'],['gafas','Gafas de sol de espejo','montura fina, cristal espejado','u','c'],['gafas','Gafas de sol deportivas','envolventes','u','c'],['gafas','Gafas graduadas de pasta','montura de carey','u','c'],['gafas','Gafas graduadas de metal','montura fina dorada','u','c'],['gafas','Gafas de lectura con cadena','montura fina','m','c'],
+['pendientes','Pendientes de perla','botón clásico','m','c'],['pendientes','Aros dorados pequeños','finos, pegados al lóbulo','u','c'],['pendientes','Aros dorados grandes','finos, de 5 cm','m','c'],['pendientes','Pendientes de brillantes','solitario pequeño','m','c'],['pendientes','Pendientes largos colgantes','cadena con piedra','m','c'],['pendientes','Pendientes de borla','de flecos, colorido','m','c'],['pendientes','Ear cuff dorado','trepador por la oreja','m','c'],['pendientes','Pendiente de botón en una oreja','pequeño de plata','h','c'],['pendientes','Aro de plata en una oreja','pequeño','h','c'],['pendientes','Pendientes de flamenca','grandes, de aro con adornos','m','c'],
+['collares','Gargantilla de terciopelo','negra, ajustada al cuello','m',''],['collares','Gargantilla dorada rígida','torque fino','m',''],['collares','Collar de perlas de una vuelta','clásico, a la base del cuello','m',''],['collares','Collar de perlas largo','de dos vueltas','m',''],['collares','Cadena fina dorada con colgante','colgante pequeño','u',''],['collares','Cadena de eslabones gruesa','dorada, estilo statement','u',''],['collares','Cadena de plata','eslabón cubano, mediana','h',''],['collares','Collar con medalla','medalla redonda dorada','u',''],['collares','Collar con cruz','cruz pequeña de oro','u',''],['collares','Collar de varias capas','tres cadenas finas doradas','m',''],['collares','Collar de diamantes','rivière, de gala','m',''],['collares','Collar étnico de cuentas','colorido','u',''],['collares','Collar de cuero con colgante','cordón negro','h',''],
+['pulseras','Pulsera de eslabones dorada','fina','u',''],['pulseras','Pulsera rígida (brazalete)','dorada, lisa','m',''],['pulseras','Pulsera tenis de brillantes','fina, de gala','m',''],['pulseras','Pulseras finas apiladas','varias doradas','m',''],['pulseras','Pulsera de cuero trenzado','marrón, con cierre metálico','h',''],['pulseras','Pulsera de cuentas de piedra','ónix negro','u',''],['pulseras','Pulsera de plata de cadena','eslabón mediano','u',''],['pulseras','Pulsera tipo clavo','dorada, estilo joya de diseño','u',''],['pulseras','Pulsera con charms','plata con colgantes','m',''],['pulseras','Pulsera de hilo rojo','fina','u',''],
+['relojes','Reloj clásico de piel','esfera blanca, correa marrón','u',''],['relojes','Reloj de acero de buceo','esfera negra, bisel giratorio','h',''],['relojes','Reloj de acero dorado','brazalete de eslabones','u',''],['relojes','Reloj de vestir fino','esfera blanca, correa negra','h',''],['relojes','Reloj cronógrafo','acero, tres subesferas','h',''],['relojes','Reloj dorado pequeño de mujer','esfera pequeña, brazalete fino','m',''],['relojes','Reloj joya','esfera con brillantes','m',''],['relojes','Reloj inteligente','correa deportiva negra','u',''],['relojes','Reloj de esfera verde','acero, estilo lujo','h',''],['relojes','Reloj de malla milanesa','plateado, minimalista','u',''],
+['anillos','Anillo solitario','diamante en oro blanco','m',''],['anillos','Anillos finos apilados','varios dorados','m',''],['anillos','Anillo sello','oro, en el meñique','h',''],['anillos','Anillo de cóctel','piedra grande de color','m',''],['anillos','Alianza de oro','lisa','u',''],['anillos','Anillos de plata gruesos','varios, estilo rock','u',''],
+['bolsos','Bolso de mano estructurado','piel lisa, asa superior','m',''],['bolsos','Bolso bandolera pequeño','cadena dorada, acolchado','m',''],['bolsos','Bolso tote grande','piel camel','m',''],['bolsos','Clutch de fiesta','metalizado','m',''],['bolsos','Bolso de rafia','de playa, natural','m',''],['bolsos','Bolso baguette','bajo el brazo','m',''],['bolsos','Riñonera cruzada','nylon negro, al pecho','u',''],['bolsos','Mochila de piel','marrón, minimalista','u',''],['bolsos','Maletín de piel','marrón, de ejecutivo','h',''],['bolsos','Bolso bandolera de hombre','piel negra, pequeño','h',''],
+['cinturones','Cinturón de piel negra','hebilla plateada','u',''],['cinturones','Cinturón de piel marrón','hebilla dorada','u',''],['cinturones','Cinturón con hebilla de logo','dorada, grande','u',''],['cinturones','Cinturón ancho de corsé','marcando cintura','m',''],['cinturones','Cinturón de cadena dorada','a la cadera','m',''],['cinturones','Cinturón trenzado','piel marrón','h',''],['cinturones','Cinturón western','hebilla grabada','u',''],
+['cuello','Pañuelo de seda al cuello','estampado, anudado','m',''],['cuello','Pañuelo de seda en el bolso','anudado al asa','m',''],['cuello','Bufanda de cachemira','lisa, gris','u',''],['cuello','Bufanda de cuadros','estilo escocés','u',''],['cuello','Fular ligero','de algodón, largo','u',''],['cuello','Estola de piel sintética','de fiesta','m',''],['cuello','Corbata de seda lisa','azul marino','h',''],['cuello','Corbata de rayas','burdeos y azul','h',''],['cuello','Pajarita negra','de seda, de esmoquin','h',''],['cuello','Pañuelo de bolsillo','blanco, en la chaqueta','h',''],['cuello','Foulard al cuello de hombre','de seda, estilo ascot','h',''],
+['pelo','Diadema acolchada','terciopelo negro','m','c'],['pelo','Diadema con perlas','fina','m','c'],['pelo','Pinza de pelo grande','carey','m','c'],['pelo','Lazo de terciopelo','negro, en la nuca','m','c'],['pelo','Horquillas doradas','varias, a un lado','m','c'],['pelo','Peineta','de carey, en un recogido','m','c'],['pelo','Flor en el pelo','a un lado, estilo flamenca','m','c'],['pelo','Coletero de seda (scrunchie)','satinado','m','c'],['pelo','Cinta de pelo deportiva','elástica','u','c'],
+['otros','Guantes de piel','cortos, negros','u',''],['otros','Guantes largos de gala','satén, hasta el codo','m',''],['otros','Broche de solapa','joya dorada','u',''],['otros','Gemelos','plata, en los puños','h',''],['otros','Tirantes','elásticos, negros','h',''],['otros','Tobillera de oro','cadena fina','m',''],['otros','Calcetines de colores a la vista','estampados','h',''],['otros','Abanico','de tela, abierto en la mano','m',''],['otros','Paraguas largo','negro, de bastón','u',''],['otros','Piercing en la nariz','aro pequeño de plata','u','c']
+];
+let accCat='',accBase=null,accState=null,accQueue=[],accBusy=false;
+function accCands(){const c=[];looks.filter(l=>l.url).forEach(l=>c.push({url:l.url,t:'Look: '+l.title}));if(typeof iaOut!=='undefined')iaOut.filter(x=>x.url).forEach(x=>c.push({url:x.url,t:'IA: '+x.texto.slice(0,30)}));if(body&&!body.fromFace)c.push({url:body.url,t:'Foto de cuerpo'});Object.entries(gen).filter(([k,v])=>v&&v.url).forEach(([k,v])=>c.push({url:v.url,t:'Corte: '+k.split('|')[0]}));if(img&&!isDemo)c.push({url:img.url,t:'Foto inicial'});return c}
+const accKey=a=>a[0]+'|'+a[1];
+function accOnList(){return accState?accState.steps.flatMap(st=>st.items):[]}
+function renderAcc(){
+ if(!$('acclist'))return;
+ const c=accCands();
+ if(!accState&&(!accBase||!c.some(x=>x.url===accBase.url)))accBase=c[0]||null;
+ $('accbase').innerHTML=c.length?c.map((x,i)=>'<option value="'+i+'"'+(accState&&x.url===accState.base.url||(!accState&&accBase&&x.url===accBase.url)?' selected':'')+'>'+esc(x.t)+'</option>').join(''):'<option>Sin fotos todavía</option>';
+ const cur=accState?accState.cur:accBase&&accBase.url;
+ $('accimg').innerHTML=cur?'<img src="'+esc(cur)+'" alt="Foto con accesorios" data-lb="'+esc(cur)+'" data-lbt="Con accesorios">'+(accBusy?'<div class="busy">Poniéndole '+esc(accBusy)+'…</div>':''):'<p class="empty" style="padding:16px">Crea un look o haz la foto de cuerpo del cliente para empezar.</p>';
+ const on=accOnList();
+ $('accon').innerHTML=on.map(a=>'<button type="button" disabled>'+esc(a[1])+'</button>').join('')+accQueue.map(a=>'<button type="button" class="wait" data-accq="'+esc(accKey(a))+'">'+esc(a[1])+' · en cola ✕</button>').join('');
+ $('accbtns').innerHTML=accState&&accState.steps.length?'<button type="button" class="sec" id="accundo">Quitar el último</button><button type="button" class="sec" id="accreset">Quitar todos</button><button type="button" class="pri" id="accsave">Le gusta · guardar en la ficha</button><button type="button" class="sec" id="accshare">Compartir</button>':(!$('accauto').checked&&accQueue.length?'<button type="button" class="pri" id="accgo">Ponerle '+accQueue.length+' accesorio'+(accQueue.length>1?'s':'')+'</button>':'');
+ if(!$('accauto').checked&&accQueue.length&&accState&&accState.steps.length)$('accbtns').insertAdjacentHTML('afterbegin','<button type="button" class="pri" id="accgo">Ponerle '+accQueue.length+' más</button>');
+ const s=gsex(),q=norm($('accq').value.trim());
+ const L=ACC.filter(a=>(s==='u'||a[3]==='u'||a[3]===s)&&(!accCat||q||a[0]===accCat)&&(!q||norm(a[1]+' '+a[2]).includes(q)));
+ $('acccat').innerHTML='<button type="button" data-acat="" aria-pressed="'+(!accCat)+'">Todos</button>'+ACC_CATS.map(([k,n])=>'<button type="button" data-acat="'+k+'" aria-pressed="'+(accCat===k)+'">'+esc(n)+'</button>').join('');
+ const onK=new Set(on.concat(accQueue).map(accKey));
+ $('acclist').innerHTML=L.length?L.map(a=>'<button type="button" class="acc" data-acc="'+esc(accKey(a))+'" aria-pressed="'+onK.has(accKey(a))+'"><b>'+esc(a[1])+'</b><span>'+esc(a[2])+'</span></button>').join(''):'<p class="empty">No hay accesorios con esa búsqueda.</p>';
+}
+async function accRun(){
+ if(accBusy||!accQueue.length)return;
+ if(!accState){if(!accBase){$('accerr').textContent='Elige primero la foto.';return}accState={base:accBase,cur:accBase.url,steps:[]}}
+ if(!$('code').value.trim()){$('accerr').textContent='Falta el código del salón: escríbelo arriba.';return}
+ const items=accQueue.splice(0,3);$('accerr').textContent='';
+ accBusy=items.map(a=>a[1].toLowerCase()).join(', ');renderAcc();
+ try{
+  const src=await shrinkData(accState.cur,1024),[w,h]=await dimsOf(src);
+  const texto='Añádele a la persona, colocados de forma natural y realista, con su tamaño real: '+items.map(a=>a[1].toLowerCase()+' ('+a[2]+')').join('; ')+'. No cambies nada más: misma ropa, peinado, cara, postura y fondo.';
+  const r=await api({tipo:'editar',modo:'libre',texto,image:src,w,h});
+  if(!r.image)throw new Error('La IA no devolvió imagen.');
+  const face=items.some(a=>a[4]==='c');
+  const out=face?r.image:await faceLock(accState.cur,r.image);
+  accState.steps.push({items,prev:accState.cur,url:out});accState.cur=out;
+ }catch(e){$('accerr').textContent=(e.message||'No se pudo poner.')+' Toca el accesorio otra vez para reintentar.'}
+ accBusy=false;renderAcc();
+ if(accQueue.length&&$('accauto').checked)accRun();
+}
+$('accesorios').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.acat!==undefined){accCat=b.dataset.acat;renderAcc();return}
+ if(b.dataset.acc){const a=ACC.find(x=>accKey(x)===b.dataset.acc);if(!a)return;
+  if(accOnList().some(x=>accKey(x)===b.dataset.acc)){$('accerr').textContent='«'+a[1]+'» ya lo lleva. Para quitarlo pulsa «Quitar el último» o «Quitar todos».';return}
+  const qi=accQueue.findIndex(x=>accKey(x)===b.dataset.acc);if(qi>=0){accQueue.splice(qi,1);renderAcc();return}
+  accQueue.push(a);renderAcc();if($('accauto').checked)accRun();return}
+ if(b.dataset.accq){accQueue=accQueue.filter(x=>accKey(x)!==b.dataset.accq);renderAcc();return}
+ if(b.id==='accgo'){accRun();return}
+ if(b.id==='accundo'&&accState){const st=accState.steps.pop();if(st)accState.cur=st.prev;if(!accState.steps.length)accState=null;renderAcc();return}
+ if(b.id==='accreset'){accState=null;accQueue=[];renderAcc();return}
+ if(b.id==='accsave'&&accState){const t=accOnList().map(a=>a[1]).join(', ');if(!iaOut.some(x=>x.url===accState.cur))iaOut.unshift({url:accState.cur,src:accState.base.url,texto:'Con '+t,modo:'libre',fav:true});b.textContent='Guardado en la ficha ✓';return}
+ if(b.id==='accshare'&&accState){shareImg(accState.cur,'Look con '+accOnList().map(a=>a[1].toLowerCase()).join(', '));return}
+});
+$('accbase').addEventListener('change',()=>{const c=accCands()[+$('accbase').value];if(!c)return;if(accState&&accState.steps.length&&!confirm('¿Empezar de nuevo con esta foto? Se quitan los accesorios puestos.')){renderAcc();return}accBase=c;accState=null;renderAcc()});
+$('accq').addEventListener('input',renderAcc);
+$('accauto').addEventListener('change',()=>{renderAcc();if($('accauto').checked)accRun()});
 renderModa();if(location.hash==='#moda')showTab('moda');if(location.hash==='#clientes')showTab('clientes');if(location.hash==='#ia')showTab('ia');
 }
 </script>

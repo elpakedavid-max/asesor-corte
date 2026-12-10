@@ -214,6 +214,15 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 .sl a,.gs2 a{display:inline-flex;align-items:center;min-height:32px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:12px;font-weight:600}
 .sl a:hover,.gs2 a:hover{border-color:var(--ink)}
 .gs2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.buy.wide{grid-column:1/-1}
+.det{border-top:1px solid var(--line);padding:4px 0}
+.det summary{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;cursor:pointer;min-height:48px;list-style:none}
+.det summary::-webkit-details-marker{display:none}
+.det summary .tn{width:40px;height:44px;border-radius:8px;background:var(--panel);display:grid;place-items:center}.det summary .tn svg{width:32px;height:32px}
+.det summary b{display:block;font-size:14px}.det summary span span{font-size:12px;color:var(--mute)}
+.det[open] summary b{color:var(--acc)}
+.brandtag{font-style:normal;color:var(--acc);font-weight:700}
+.tier.brand .pr{color:#b8860b}
 .cligrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:10px}
 .cc{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:84px;font:inherit;justify-content:stretch;cursor:pointer}
 .cc:hover{border-color:var(--ink)}
@@ -858,7 +867,7 @@ function renderOcc(){
 }
 function renderSlots(){
  $('slots').innerHTML=SLOTS.map(([k,lab])=>{const p=outfit[k];
-  return'<div class="slot"><div class="tn">'+(p&&p.img?'<img src="'+esc(p.img)+'" alt="">':gIcon(k))+'</div><div><b>'+esc(lab)+'</b><span class="'+(p?'':'empty')+'">'+esc(p?p.n:'Sin elegir')+'</span>'+(p&&p.src&&/^https:\/\//.test(p.src)?'<a class="note" href="'+esc(p.src)+'" target="_blank" rel="noopener">Ver en tienda</a>':'')+'</div><div class="btns">'+(k==='conjunto'?'':'<button type="button" class="sec" data-pick="'+k+'">Elegir</button>')+'<label class="btn sec">Foto<input type="file" accept="image/*" data-upslot="'+k+'"></label>'+(p?'<button type="button" class="sec" data-del="'+k+'" aria-label="Quitar '+esc(lab)+'">Quitar</button>':'')+'</div></div>'}).join('');
+  return'<div class="slot"><div class="tn">'+(p&&p.img?'<img src="'+esc(p.img)+'" alt="">':gIcon(k))+'</div><div><b>'+esc(lab)+'</b><span class="'+(p?'':'empty')+'">'+esc(p?p.n:'Sin elegir')+'</span>'+(p&&p.src&&/^https:\/\//.test(p.src)?'<a class="note" href="'+esc(p.src)+'" target="_blank" rel="noopener">Ver en tienda</a>':'')+'</div><div class="btns">'+(k==='conjunto'?(p&&p.img?'<button type="button" class="pri" data-findc="1">Buscar estas prendas</button>':''):'<button type="button" class="sec" data-pick="'+k+'">Elegir</button>')+'<label class="btn sec">Foto<input type="file" accept="image/*" data-upslot="'+k+'"></label>'+(p?'<button type="button" class="sec" data-del="'+k+'" aria-label="Quitar '+esc(lab)+'">Quitar</button>':'')+'</div></div>'}).join('');
 }
 function hairImg(n,col){const g=gen[n+'|'+(col||'natural')];if(g&&g.url)return g.url;const k=Object.keys(gen).find(k=>k.startsWith(n+'|')&&gen[k].url);return k?gen[k].url:''}
 const hasHairImg=n=>Object.keys(gen).some(k=>k.startsWith(n+'|')&&gen[k]&&gen[k].url);
@@ -925,6 +934,7 @@ $('tab-moda').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.occ){const set=(OCC[gsex()==='h'?'h':'m'])[b.dataset.occ];outfit={};set.forEach(n=>{const g=GAR.find(x=>x.n===n);if(g)outfit[g.slot]={n:g.n,d:g.d}});occ=b.dataset.occ;$('lookerr').textContent='';renderModa();return}
  if(b.dataset.pick){gSlot=b.dataset.pick;gCat='';renderGar();$('armario').scrollIntoView({behavior:'smooth'});return}
+ if(b.dataset.findc){buySrc='outfit';renderBuy();$('comprar').scrollIntoView({behavior:'smooth'});const ix=buyItems().findIndex(x=>x.slot==='conjunto');if(ix>=0&&!(outfit.conjunto||{}).det)analyse2(ix);return}
  if(b.dataset.del){delete outfit[b.dataset.del];occ='';renderModa();return}
  if(b.dataset.gs!==undefined){gCat=b.dataset.gs;renderGar();$('gs').scrollIntoView({behavior:'smooth',block:'nearest'});return}
  if(b.dataset.gslotx){gSlot='';renderGar();return}
@@ -1072,7 +1082,7 @@ function sessionPics(){
  const fc=cuts.filter(c=>favs.has(c.n));
  (fc.length?fc:cuts).forEach(c=>out.push({url:c.url,titulo:c.n+(c.col&&c.col!=='natural'?' · '+COLOR_N[c.col]:''),tipo:'corte',corte:c.n,color:c.col}));
  const ls=looks.filter(l=>l.url),fl=ls.filter(l=>l.fav);
- (fl.length?fl:ls).forEach(l=>out.push({url:l.url,titulo:l.title+(l.spec.hair?' · '+l.spec.hair:''),tipo:'look',look:{title:l.title,tipo:l.tipo||classifyLook(l.spec.items),occKey:l.occKey||'',hair:l.spec.hair||'',color:l.spec.color||'natural',items:l.spec.items.map(x=>({slot:x.slot,n:x.n,d:x.d||'',src:x.src||''}))}}));
+ (fl.length?fl:ls).forEach(l=>out.push({url:l.url,titulo:l.title+(l.spec.hair?' · '+l.spec.hair:''),tipo:'look',look:{title:l.title,tipo:l.tipo||classifyLook(l.spec.items),occKey:l.occKey||'',hair:l.spec.hair||'',color:l.spec.color||'natural',items:l.spec.items.map(x=>({slot:x.slot,n:x.n,d:x.d||'',src:x.src||'',det:x.det||undefined}))}}));
  return out.filter(p=>!savedUrls.has(p.url)).slice(0,9);
 }
 function sessionData(pics){
@@ -1080,7 +1090,7 @@ function sessionData(pics){
  return{fecha:new Date().toLocaleDateString('es-ES'),sexo:$('sex').value,forma:last&&!isDemo?last.r.best:'',formaTexto:last&&!isDemo?SHAPES[last.r.best].t:'',
   recomendados:!isDemo?top5.map(c=>({n:c.n,d:c.d})):[],favoritos:CUTS.filter(c=>favs.has(c.n)).map(c=>({n:c.n,d:c.d})),
   estilo:estiloData(),
-  looks:(fl.length?fl:ls).map(l=>({title:l.title,tipo:l.tipo||classifyLook(l.spec.items),hair:l.spec.hair||'',items:l.spec.items.map(x=>({slot:x.slot,n:x.n,d:x.d||'',src:x.src||''}))})),
+  looks:(fl.length?fl:ls).map(l=>({title:l.title,tipo:l.tipo||classifyLook(l.spec.items),hair:l.spec.hair||'',items:l.spec.items.map(x=>({slot:x.slot,n:x.n,d:x.d||'',src:x.src||'',det:x.det||undefined}))})),
   fotos_meta:pics.map(p=>({titulo:p.titulo,tipo:p.tipo,corte:p.corte,color:p.color,look:p.look}))};
 }
 function openSave(){
@@ -1360,6 +1370,20 @@ function buyItems(){
  if(buySrc==='outfit')return SLOTS.map(([k])=>outfit[k]&&Object.assign({slot:k},outfit[k])).filter(Boolean);
  const L=looks[+buySrc];return L?L.spec.items:[];
 }
+function tierLinks(sx,base){
+ const qT={lujo:base.lujo||base.q,premium:base.q,medio:base.q,eco:base.eco||base.q,segunda:(base.marca?base.marca+' ':'')+base.q};
+ let h='';
+ if(base.marca){const mq=base.marca+' '+base.q;h+='<div class="tier brand"><span class="pr">★</span><span class="tn2">Misma marca: '+esc(base.marca)+'</span><div class="sl"><a href="'+esc('https://www.google.com/search?q='+enc(mq))+'" target="_blank" rel="noopener">Google</a><a href="'+esc('https://www.farfetch.com/es/shopping/'+(sx==='h'?'men':'women')+'/search/items.aspx?q='+enc(base.marca+' '+(base.lujo||base.q)))+'" target="_blank" rel="noopener">Farfetch</a><a href="'+esc(gshop(mq,'pd'))+'" target="_blank" rel="noopener">Comparar precios</a><a href="'+esc('https://www.vinted.es/catalog?search_text='+enc(mq))+'" target="_blank" rel="noopener">Vinted</a></div></div>'}
+ h+=TIERS.map(t=>'<div class="tier"><span class="pr">'+t.p+'</span><span class="tn2">'+esc(t.n)+'</span><div class="sl">'+t.shops(sx).map(([n,f])=>'<a href="'+esc(f(qT[t.k]))+'" target="_blank" rel="noopener">'+esc(n)+'</a>').join('')+'</div></div>').join('');
+ return h+'<div class="gs2"><a href="'+esc(gshop(base.q,'pd'))+'" target="_blank" rel="noopener">Google Shopping: de más caro a más barato</a><a href="'+esc(gshop(base.eco||base.q,'p'))+'" target="_blank" rel="noopener">Más barato primero</a></div>';
+}
+function detBlock(det,sx,gw){
+ return(det.estilo?'<p class="note" style="margin:8px 0"><b>Estilo:</b> '+esc(det.estilo)+'</p>':'')+(det.prendas||[]).map(p=>{
+  const slot=SCODE[(p.tipo||'')[0]]&&['arriba','abajo','vestido','abrigo','calzado','accesorio'].includes(p.tipo)?p.tipo:'accesorio';
+  const nm=[p.nombre,p.color&&!norm(p.nombre||'').includes(norm(p.color))?p.color:''].filter(Boolean).join(' ');
+  return'<details class="det"><summary><span class="tn">'+gIcon(slot)+'</span><span><b>'+esc(p.nombre||'Prenda')+'</b><span>'+esc([p.color,p.material].filter(Boolean).join(' · '))+(p.marca?' · <em class="brandtag">'+esc(p.marca)+'</em>':'')+'</span></span></summary>'+tierLinks(sx,{q:nm+' '+gw,lujo:p.lujo?p.lujo+(sx==='h'?' men':' women'):'',eco:p.economica?p.economica+' '+gw:'',marca:p.marca||''})+'</details>';
+ }).join('');
+}
 function renderBuy(){
  if(!$('buylist'))return;
  const opts=[['outfit','Outfit actual']].concat(looks.map((L,i)=>[String(i),L.title]));
@@ -1367,15 +1391,25 @@ function renderBuy(){
  $('buysrc').innerHTML=opts.map(([k,n])=>'<button type="button" data-buysrc="'+k+'" aria-pressed="'+(buySrc===k)+'">'+esc(n)+'</button>').join('');
  const items=buyItems(),sx=gsex()==='h'?'h':'m',gw=sx==='h'?'hombre':'mujer';
  if(!items.length){$('buylist').innerHTML='<p class="empty">Elige prendas en el outfit (o un look) y aquí aparecerán los enlaces para comprarlas.</p>';return}
- $('buylist').innerHTML=items.map(it=>{
-  const photo=!!it.img&&/de la foto|Prenda de/.test(it.n),q=(photo?SLOTN[it.slot]:it.n)+' '+gw;
-  return'<article class="buy"><div class="bh"><div class="tn">'+(it.img?'<img src="'+esc(it.img)+'" alt="">':gIcon(it.slot))+'</div><div><b>'+esc(it.n)+'</b><span>'+esc(SLOTN[it.slot]||'')+'</span>'+(it.src&&/^https:\/\//.test(it.src)?' <a class="note" href="'+esc(it.src)+'" target="_blank" rel="noopener">Producto original</a>':'')+'</div></div>'+
-   (photo?'<p class="note" style="margin:8px 0">Es una prenda de foto: para encontrarla igual, ábrela en <a href="https://lens.google.com/" target="_blank" rel="noopener">Google Lens</a> y sube la foto. Abajo tienes búsquedas por tipo de prenda.</p>':'')+
-   TIERS.map(t=>'<div class="tier"><span class="pr">'+t.p+'</span><span class="tn2">'+esc(t.n)+'</span><div class="sl">'+t.shops(sx).map(([n,f])=>'<a href="'+esc(f(q))+'" target="_blank" rel="noopener">'+esc(n)+'</a>').join('')+'</div></div>').join('')+
-   '<div class="gs2"><a href="'+esc(gshop(q,'pd'))+'" target="_blank" rel="noopener">Google Shopping: de más caro a más barato</a><a href="'+esc(gshop(q,'p'))+'" target="_blank" rel="noopener">Más barato primero</a></div></article>';
+ $('buylist').innerHTML=items.map((it,ix)=>{
+  const photo=!!it.img&&/de la foto|Prenda de/.test(it.n),q=(photo?SLOTN[it.slot]:it.n)+' '+gw,det=it.det;
+  return'<article class="buy'+(photo?' wide':'')+'"><div class="bh"><div class="tn">'+(it.img?'<img src="'+esc(it.img)+'" alt="" data-lb="'+esc(it.img)+'" data-lbt="'+esc(it.n)+'">':gIcon(it.slot))+'</div><div><b>'+esc(it.n)+'</b><span>'+esc(SLOTN[it.slot]||'')+'</span>'+(it.src&&/^https:\/\//.test(it.src)?' <a class="note" href="'+esc(it.src)+'" target="_blank" rel="noopener">Producto original</a>':'')+'</div></div>'+
+   (photo?(det?'<p class="note" style="margin:6px 0">La IA ha encontrado '+(det.prendas||[]).length+' prendas. Toca cada una para ver dónde comprarla, de la original o la misma marca hasta la versión económica.</p>'+detBlock(det,sx,gw)+'<div class="btns" style="margin-top:8px"><button type="button" class="sec" data-anal="'+ix+'">Volver a analizar</button><a class="btn sec" href="https://lens.google.com/" target="_blank" rel="noopener">Google Lens</a></div>'
+     :'<p class="note" style="margin:8px 0">La IA puede reconocer cada prenda de esta foto (tipo, color, tejido y marca si se distingue) y buscarte la original y versiones más económicas.</p><div class="btns"><button type="button" class="pri" data-anal="'+ix+'"'+(it.anal?' disabled':'')+'>'+(it.anal?'Analizando la foto…':'Buscar prendas parecidas con IA')+'</button><a class="btn sec" href="https://lens.google.com/" target="_blank" rel="noopener">Google Lens</a></div>'+(it.analErr?'<p class="err">'+esc(it.analErr)+'</p>':''))
+   :tierLinks(sx,{q}))+'</article>';
  }).join('');
 }
-$('comprar').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.buysrc!==undefined){buySrc=b.dataset.buysrc;renderBuy()}});
+function itemRef(ix){if(buySrc==='outfit'){const k=SLOTS.map(([k])=>k).filter(k=>outfit[k])[ix];return outfit[k]}const L=looks[+buySrc];return L&&L.spec.items[ix]}
+async function analyse2(ix){
+ const it=itemRef(ix);if(!it||!it.img||it.anal)return;
+ if(!$('code').value.trim()){it.analErr='Falta el código del salón: escríbelo en la barra de arriba.';renderBuy();return}
+ it.anal=true;it.analErr='';renderBuy();
+ try{const img2=/^data:/.test(it.img)?await shrinkData(it.img,1024):it.img;const d=await api({tipo:'analizar',image:img2});if(!d.prendas||!d.prendas.length)throw new Error('No se reconocieron prendas en la foto.');it.det={estilo:d.estilo||'',prendas:d.prendas.slice(0,10)};
+  looks.forEach(L=>L.spec.items.forEach(x=>{if(x.img===it.img&&!x.det)x.det=it.det}));
+ }catch(e){it.analErr=e.message||'No se pudo analizar.'}
+ it.anal=false;renderBuy();
+}
+$('comprar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.buysrc!==undefined){buySrc=b.dataset.buysrc;renderBuy()}if(b.dataset.anal!==undefined)analyse2(+b.dataset.anal)});
 {const o=renderLooks;renderLooks=function(){o();renderBuy()}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.lbuy!==undefined){buySrc=b.dataset.lbuy;renderBuy();$('comprar').scrollIntoView({behavior:'smooth'})}});
 

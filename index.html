@@ -185,6 +185,8 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 .codebar{background:var(--panel);border-bottom:1px solid var(--line)}
 .codebar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px;font-size:14px}
 .codebar input{max-width:220px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 40px -20px #0008;width:min(420px,calc(100% - 24px))}
+.toast[hidden]{display:none}
 .cligrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:10px}
 .cc{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:84px;font:inherit;justify-content:stretch;cursor:pointer}
 .cc:hover{border-color:var(--ink)}
@@ -389,15 +391,16 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
     <div id="cdbody"></div>
   </div>
 </div>
+<div class="toast" id="lshare" hidden role="status"><div id="lsharebox"></div><button type="button" class="sec" id="lsharex" style="margin-top:8px">Cerrar</button></div>
 <div class="ov lb" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lbt">
-  <div class="lbbar"><b id="lbt"></b><div class="btns"><button type="button" class="on-dark pri" id="lbdl">Descargar</button><button type="button" class="on-dark" id="lbx">Cerrar</button></div></div>
+  <div class="lbbar"><b id="lbt"></b><div class="btns"><button type="button" class="on-dark pri" id="lbsh">Compartir</button><button type="button" class="on-dark" id="lbdl">Descargar</button><button type="button" class="on-dark" id="lbx">Cerrar</button></div></div>
   <div id="lbwrap"><img id="lbimg" alt=""></div>
 </div>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovt">
   <div class="ovbox">
     <div class="ovh"><div><p class="kicker" id="ovk"></p><h3 id="ovt"></h3></div><button type="button" class="sec" id="ovx">Cerrar</button></div>
     <div class="cmp" id="cmp"></div>
-    <div class="ovf"><span class="note">Desliza sobre la foto para comparar antes y después</span><div class="btns"><button type="button" class="sec" id="ovfav"></button><button type="button" class="sec" id="ovbig">Ver grande</button><button type="button" class="sec" id="ovdl">Descargar</button><button type="button" class="pri" id="ovregen">Repetir</button></div></div>
+    <div class="ovf"><span class="note">Desliza sobre la foto para comparar antes y después</span><div class="btns"><button type="button" class="sec" id="ovfav"></button><button type="button" class="sec" id="ovbig">Ver grande</button><button type="button" class="sec" id="ovsh">Compartir</button><button type="button" class="sec" id="ovdl">Descargar</button><button type="button" class="pri" id="ovregen">Repetir</button></div></div>
   </div>
 </div>
 
@@ -619,7 +622,7 @@ function renderProps(){
  act.innerHTML=(!running&&done<5&&!busyN&&img&&!isDemo?'<button type="button" class="sec" id="genall">'+(done?'Generar las que faltan':'Generar las 5')+'</button>':'');
  look.innerHTML=top5.map((c,i)=>{const g=gen[keyOf(c.n)]||{},fit=last&&c.g.includes(last.r.best);
   return'<article class="lc"><button type="button" class="ph" data-view="'+esc(c.n)+'" aria-label="Ver '+esc(c.n)+'"><span class="n">'+(i+1)+'</span>'+media(c,i)+'</button><h3>'+esc(c.n)+'</h3><div class="meta">'+esc(cap(c.l))+' · mantenimiento '+MAINT[c.m-1]+(fit?' · <span class="fit">Ideal</span>':'')+'</div><p>'+esc(c.d)+(fit?' '+esc(SHAPES[last.r.best].w):'')+'</p>'+(g.err?'<p class="err">'+esc(g.err)+'</p>':'')+
-  '<div class="btns"><button type="button" class="sec'+(favs.has(c.n)?' fav':'')+'" data-fav="'+esc(c.n)+'">'+(favs.has(c.n)?'Le gusta ✓':'Le gusta')+'</button>'+(g.url?'':'<button type="button" class="pri" data-view="'+esc(c.n)+'"'+(g.busy?' disabled':'')+'>'+(g.err?'Reintentar':'Probar')+'</button>')+'</div></article>'}).join('')+
+  '<div class="btns"><button type="button" class="sec'+(favs.has(c.n)?' fav':'')+'" data-fav="'+esc(c.n)+'">'+(favs.has(c.n)?'Le gusta ✓':'Le gusta')+'</button>'+(g.url?'<button type="button" class="pri" data-cshare="'+esc(c.n)+'">Compartir</button>':'<button type="button" class="pri" data-view="'+esc(c.n)+'"'+(g.busy?' disabled':'')+'>'+(g.err?'Reintentar':'Probar')+'</button>')+'</div></article>'}).join('')+
   (stopMsg?'':'');
  if(stopMsg)sub.innerHTML=esc(sub.textContent)+' <span class="err" style="display:inline">'+esc(stopMsg)+'</span>';
 }
@@ -811,7 +814,7 @@ function renderHairSel(){
 function renderLooks(){
  const box=$('looks');
  if(!looks.length){box.innerHTML='<p class="empty">Aún no hay looks. Elige un outfit y pulsa «Crear el look».</p>';return}
- box.innerHTML=looks.map((L,i)=>'<article class="lc"><button type="button" class="ph" data-look="'+i+'" aria-label="Ver '+esc(L.title)+'">'+(L.url?'<img src="'+esc(L.url)+'" alt="'+esc(L.title)+'">':L.busy?'<div class="shim">Vistiendo al cliente…</div>':gIcon((L.spec.items[0]||{}).slot))+(L.spec.hair?'<span class="tag">'+esc(L.spec.hair)+'</span>':'')+'</button><h3>'+esc(L.title)+'</h3><p>'+esc(L.spec.items.map(x=>x.n).join(' · '))+'</p>'+(L.err?'<p class="err">'+esc(L.err)+'</p>':'')+'<div class="btns"><button type="button" class="sec'+(L.fav?' fav':'')+'" data-lfav="'+i+'">'+(L.fav?'Le gusta ✓':'Le gusta')+'</button>'+(L.err?'<button type="button" class="pri" data-lre="'+i+'">Reintentar</button>':'')+'</div></article>').join('');
+ box.innerHTML=looks.map((L,i)=>'<article class="lc"><button type="button" class="ph" data-look="'+i+'" aria-label="Ver '+esc(L.title)+'">'+(L.url?'<img src="'+esc(L.url)+'" alt="'+esc(L.title)+'">':L.busy?'<div class="shim">Vistiendo al cliente…</div>':gIcon((L.spec.items[0]||{}).slot))+(L.spec.hair?'<span class="tag">'+esc(L.spec.hair)+'</span>':'')+'</button><h3>'+esc(L.title)+'</h3><p>'+esc(L.spec.items.map(x=>x.n).join(' · '))+'</p>'+(L.err?'<p class="err">'+esc(L.err)+'</p>':'')+'<div class="btns"><button type="button" class="sec'+(L.fav?' fav':'')+'" data-lfav="'+i+'">'+(L.fav?'Le gusta ✓':'Le gusta')+'</button>'+(L.err?'<button type="button" class="pri" data-lre="'+i+'">Reintentar</button>':'')+(L.url?'<button type="button" class="pri" data-lshare="'+i+'">Compartir</button>':'')+'</div></article>').join('');
 }
 function renderGar(){
  const q=norm($('gq').value.trim()),s=gsex();
@@ -1207,6 +1210,38 @@ $('ovbig').addEventListener('click',()=>{
  const g=gen[keyOf(view)];if(g&&g.url)openLB(g.url,view);
 });
 document.addEventListener('click',e=>{const im=e.target.closest('[data-lb]');if(im){e.preventDefault();openLB(im.dataset.lb,im.dataset.lbt||'')}});
+
+
+/* ---------- compartir imagen (WhatsApp, email, AirDrop…) ---------- */
+function dataToFile(u,name){const m=/^data:([^;]+);base64,(.*)$/.exec(u);const bin=atob(m[2]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new File([a],name.replace(/\.png$/,'.'+(m[1].split('/')[1]||'png')),{type:m[1]})}
+async function shareImg(url,title){
+ const name=fname(title),txt=(cur.nombre?'Hola '+cur.nombre.split(' ')[0]+', así quedarías con ':'Mira cómo quedaría: ')+title+(cur.token?'. Tu ficha completa: '+fichaUrl(cur.token):'');
+ try{
+  let file=null;
+  if(/^data:/.test(url))file=dataToFile(url,name);
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title,text:txt});return}
+  if(!file&&navigator.share){const bl=await (await fetch(url)).blob();const f=new File([bl],name,{type:bl.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title,text:txt});return}}
+  if(navigator.share){await navigator.share({title,text:txt,url:cur.token?fichaUrl(cur.token):undefined});return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ shareFallback(url,title,txt);
+}
+function shareFallback(url,title,txt){
+ download(url,fname(title));
+ const tel=waNum(cur.telefono);
+ $('lsharebox').innerHTML='<p style="margin:0 0 8px">Imagen descargada. Adjúntala en:</p><div class="share"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/'+tel+'?text='+encodeURIComponent(txt)+'">WhatsApp</a><a class="btn sec" href="mailto:'+encodeURIComponent(cur.email||'')+'?subject='+encodeURIComponent('Tu estilo: '+title)+'&body='+encodeURIComponent(txt)+'">Email</a></div>';
+ $('lshare').hidden=false;
+}
+$('ovsh').addEventListener('click',()=>{
+ if(typeof view==='object'&&view){const L=looks[view.look];if(L&&L.url)shareImg(L.url,L.title);return}
+ const g=gen[keyOf(view)];if(g&&g.url)shareImg(g.url,view);
+});
+$('lbsh').addEventListener('click',()=>shareImg(lbUrl,$('lbt').textContent||'Foto'));
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cshare){const g=gen[keyOf(b.dataset.cshare)];if(g&&g.url)shareImg(g.url,b.dataset.cshare)}
+ if(b.dataset.lshare!==undefined){const L=looks[+b.dataset.lshare];if(L&&L.url)shareImg(L.url,L.title)}
+});
+$('lsharex').addEventListener('click',()=>{$('lshare').hidden=true});
 
 function demo(){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750"><defs><radialGradient id="bg" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="#2e2828"/><stop offset="1" stop-color="#0e0c0c"/></radialGradient><linearGradient id="sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcb9a1"/><stop offset="1" stop-color="#b18770"/></linearGradient><linearGradient id="jk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f333b"/><stop offset="1" stop-color="#181a1f"/></linearGradient><linearGradient id="hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2b25"/><stop offset="1" stop-color="#1b1411"/></linearGradient></defs><rect width="600" height="750" fill="url(#bg)"/><rect x="255" y="580" width="90" height="110" fill="#a47a64"/><ellipse cx="157" cy="385" rx="15" ry="34" fill="#bf957d"/><ellipse cx="443" cy="385" rx="15" ry="34" fill="#bf957d"/><path d="M300 175C392 175 440 250 440 360c0 90-15 160-45 208-25 37-60 57-95 57s-70-20-95-57c-30-48-45-118-45-208 0-110 48-185 140-185z" fill="url(#sk)"/><path d="M215 520c20 60 50 100 85 104 35-4 65-44 85-104-30 30-55 40-85 40s-55-10-85-40z" fill="#3a2a24" opacity=".14"/><path d="M166 332c-8-112 44-182 139-184 96 2 141 66 131 182-8-40-24-74-54-90-50-18-120-15-165 5-25 13-42 45-51 87z" fill="url(#hr)"/><path d="M246 160c-10 25-14 45-14 70" stroke="#5a4136" stroke-width="2" fill="none" opacity=".7"/><g stroke-linecap="round" fill="none"><path d="M213 333q36-15 70-3" stroke="#3a2a24" stroke-width="7"/><path d="M317 330q34-12 70 3" stroke="#3a2a24" stroke-width="7"/></g><path d="M228 366q25-16 50 0q-25 12-50 0z" fill="#f3ebe5"/><path d="M322 366q25-16 50 0q-25 12-50 0z" fill="#f3ebe5"/><circle cx="253" cy="365" r="8" fill="#3c4a52"/><circle cx="347" cy="365" r="8" fill="#3c4a52"/><circle cx="253" cy="365" r="3.5" fill="#111"/><circle cx="347" cy="365" r="3.5" fill="#111"/><path d="M228 366q25-16 50 0M322 366q25-16 50 0" stroke="#2a1e1a" stroke-width="2.2" fill="none"/><path d="M300 382q-8 52-13 68 13 9 28 2" stroke="#8a6352" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M266 520q34 9 68 0" stroke="#7d5047" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M276 532q24 6 48 0" stroke="#9c6d60" stroke-width="2" fill="none" opacity=".6"/><path d="M60 750c30-62 110-92 182-102l58 102z" fill="url(#jk)"/><path d="M540 750c-30-62-110-92-182-102l-58 102z" fill="url(#jk)"/><path d="M254 642l46 58 46-58 16 40-62 68-62-68z" fill="#f2efea"/><path d="M289 682h22l-4 20h-14z" fill="#5a1e2a"/><path d="M293 702h14l10 48h-34z" fill="#6b2433"/><path d="M242 648l34 52-14 14 38 36M358 648l-34 52 14 14-38 36" stroke="#4a4f59" stroke-width="2" fill="none"/><path d="M150 716l32-8 3 9-32 8z" fill="#efe9e2"/></svg>';

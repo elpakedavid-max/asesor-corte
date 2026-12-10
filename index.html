@@ -187,6 +187,10 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 .codebar input{max-width:220px}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 20px 40px -20px #0008;width:min(420px,calc(100% - 24px))}
 .toast[hidden]{display:none}
+@media(max-width:480px){.slot{grid-template-columns:48px minmax(0,1fr)}.slot .btns{grid-column:2;justify-content:flex-start}}
+.hseg{display:flex;flex-wrap:wrap;margin:6px 0 8px;border-radius:16px}
+.hseg button{flex:1 1 auto}
+#lookhair[hidden]{display:none}
 .cligrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:10px}
 .cc{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:84px;font:inherit;justify-content:stretch;cursor:pointer}
 .cc:hover{border-color:var(--ink)}
@@ -297,9 +301,12 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
         <p class="note" style="margin:14px 0 8px">O elige prenda a prenda, o usa el <a href="#moda-asesor" style="color:var(--acc)">Asesor de estilo</a> con conjuntos preparados.</p>
         <div class="chips" id="occ" hidden></div>
         <div class="slots" id="slots"></div>
-        <label class="f" style="margin-top:16px">Peinado del look<select id="lookhair"></select></label>
+        <div class="f" style="margin-top:16px"><span>Peinado del look</span>
+          <div class="seg hseg" id="hmode" role="group" aria-label="Peinado del look"><button type="button" data-hmode="actual">Su peinado actual</button><button type="button" data-hmode="probado">Peinado probado</button><button type="button" data-hmode="otro">Otro peinado</button></div>
+          <select id="lookhair" aria-label="Elige el peinado"></select>
+        </div>
         <p class="note" id="hairnote" style="margin:6px 0 0"></p>
-        <div class="btns" style="margin-top:16px"><button type="button" class="pri" id="mklook">Crear el look</button><button type="button" class="sec" id="clearfit">Vaciar</button></div>
+        <div class="btns" style="margin-top:16px"><button type="button" class="pri" id="mklook">Crear el look</button><button type="button" class="sec" id="mkmulti">Probar con 3 peinados</button><button type="button" class="sec" id="clearfit">Vaciar</button></div>
         <p class="err" id="lookerr" aria-live="polite"></p>
         <p class="note" style="margin-top:10px">Puedes subir la foto de hasta 3 prendas propias por look (de una tienda, una captura o el armario del cliente).</p>
       </div>
@@ -802,14 +809,21 @@ function renderSlots(){
 }
 function hairImg(n,col){const g=gen[n+'|'+(col||'natural')];if(g&&g.url)return g.url;const k=Object.keys(gen).find(k=>k.startsWith(n+'|')&&gen[k].url);return k?gen[k].url:''}
 const hasHairImg=n=>Object.keys(gen).some(k=>k.startsWith(n+'|')&&gen[k]&&gen[k].url);
+let hmode='';
+function hairNote(){const v=$('lookhair').value,hn=$('hairnote');if(!hn)return;
+ hn.textContent=hmode==='actual'?'El look mantendrá el peinado que tiene en su foto.':!v?(hmode==='probado'?'Aún no hay peinados probados: pruébalos en la pestaña Peinado o elige «Otro peinado».':''):hasHairImg(v)?'Se usará la imagen de ese peinado ya generada, para que el look lleve exactamente ese peinado.':'Este peinado aún no se ha probado: la IA lo creará a la vez que la ropa.'}
 function renderHairSel(){
  const sel=$('lookhair'),v=sel.value,s=gsex();
  const opt=c=>'<option value="'+esc(c.n)+'">'+esc(c.n)+(hasHairImg(c.n)?' · ya probado ✓':'')+'</option>';
- const fav=CUTS.filter(c=>favs.has(c.n)),rec=top5.filter(c=>!favs.has(c.n)),rest=CUTS.filter(c=>!favs.has(c.n)&&!top5.includes(c)&&(s==='u'||c.s===s||c.s==='u'));
- sel.innerHTML='<option value="">Mantener su peinado actual</option>'+(fav.length?'<optgroup label="Le gustan">'+fav.map(opt).join('')+'</optgroup>':'')+(rec.length?'<optgroup label="Recomendados para su cara">'+rec.map(opt).join('')+'</optgroup>':'')+'<optgroup label="Todos">'+rest.map(opt).join('')+'</optgroup>';
- const tried=CUTS.filter(c=>hasHairImg(c.n)),pick=(fav.find(c=>hasHairImg(c.n))||tried[0]||fav[0]||{}).n||'';
- sel.value=[...sel.options].some(o=>o.value===v)&&v?v:pick;
- const hn=$('hairnote');if(hn)hn.textContent=sel.value&&hasHairImg(sel.value)?'Se usará la imagen de ese peinado ya generada, para que el look lleve exactamente ese peinado.':sel.value?'Este peinado aún no se ha probado: la IA lo creará a la vez que la ropa.':'';
+ const tried=CUTS.filter(c=>hasHairImg(c.n)).sort((a,b)=>favs.has(b.n)-favs.has(a.n));
+ if(!hmode)hmode=tried.length?'probado':'actual';
+ document.querySelectorAll('[data-hmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hmode===hmode));
+ if(hmode==='actual'){sel.innerHTML='<option value="">Su peinado actual</option>';sel.value='';sel.hidden=true}
+ else if(hmode==='probado'){sel.innerHTML=tried.length?tried.map(opt).join(''):'<option value="">Sin peinados probados</option>';sel.hidden=!tried.length;sel.value=tried.some(c=>c.n===v)?v:(tried[0]?tried[0].n:'')}
+ else{const fav=CUTS.filter(c=>favs.has(c.n)),rec=top5.filter(c=>!favs.has(c.n)),rest=CUTS.filter(c=>!favs.has(c.n)&&!top5.includes(c)&&c.l!=='peinado'&&(s==='u'||c.s===s||c.s==='u')),pz=CUTS.filter(c=>c.l==='peinado'&&(s==='u'||c.s===s||c.s==='u'));
+  sel.innerHTML=(fav.length?'<optgroup label="Le gustan">'+fav.map(opt).join('')+'</optgroup>':'')+(rec.length?'<optgroup label="Recomendados para su cara">'+rec.map(opt).join('')+'</optgroup>':'')+'<optgroup label="Cortes">'+rest.map(opt).join('')+'</optgroup>'+(pz.length?'<optgroup label="Peinados y recogidos">'+pz.map(opt).join('')+'</optgroup>':'');
+  sel.hidden=false;sel.value=[...sel.options].some(o=>o.value===v)&&v?v:(sel.options[0]||{}).value||''}
+ hairNote();
 }
 function renderLooks(){
  const box=$('looks');
@@ -833,7 +847,7 @@ $('bcam').addEventListener('change',e=>{loadBody(e.target.files[0]);e.target.val
 $('bup').addEventListener('change',e=>{loadBody(e.target.files[0]);e.target.value=''});
 $('useface').addEventListener('click',()=>{if(img&&!isDemo){body={url:img.url,w:img.w,h:img.h,fromFace:true};renderModa()}else{$('lookerr').textContent='Primero haz la foto en la pestaña Peinado, o haz aquí una foto de cuerpo.'}});
 $('gq').addEventListener('input',renderGar);
-$('lookhair').addEventListener('change',()=>{const v=$('lookhair').value;const hn=$('hairnote');hn.textContent=v&&hasHairImg(v)?'Se usará la imagen de ese peinado ya generada, para que el look lleve exactamente ese peinado.':v?'Este peinado aún no se ha probado: la IA lo creará a la vez que la ropa.':''});
+$('lookhair').addEventListener('change',hairNote);
 $('copy2').addEventListener('click',()=>{const b=$('copy2');$('copy').click();b.textContent='Copiado ✓';setTimeout(()=>{b.textContent='Copiar resumen para WhatsApp'},2500)});
 $('clearfit').addEventListener('click',()=>{outfit={};occ='';$('lookerr').textContent='';renderModa()});
 $('tab-moda').addEventListener('change',async e=>{
@@ -855,6 +869,8 @@ $('tab-moda').addEventListener('click',e=>{
  if(b.dataset.lfav!==undefined){const L=looks[+b.dataset.lfav];L.fav=!L.fav;renderLooks();return}
  if(b.dataset.lre!==undefined){runLook(+b.dataset.lre);return}
  if(b.id==='mklook')makeLook();
+ if(b.id==='mkmulti')makeMulti();
+ if(b.dataset.hmode){hmode=b.dataset.hmode;renderHairSel()}
 });
 function lookWhy(){
  if(!body)return'Primero haz la foto de cuerpo del cliente.';
@@ -862,12 +878,21 @@ function lookWhy(){
  if(!$('code').value.trim())return'Falta el código del salón: escríbelo en la barra de arriba.';
  return'';
 }
-function makeLook(){
- const why=lookWhy();$('lookerr').textContent=why;if(why)return;
+function makeLook(hairOver,noRun){
+ const why=lookWhy();$('lookerr').textContent=why;if(why)return null;
  const items=SLOTS.map(([k])=>outfit[k]&&Object.assign({slot:k},outfit[k])).filter(Boolean);
- const hair=$('lookhair').value;
- looks.unshift({title:(outfit.conjunto?'Conjunto de la foto':occ?'Look '+occ.toLowerCase():'Look '+(looks.length+1)),spec:{items,hair,color:$('color').value,body:body},tipo:occ&&occ.includes('·')?STY[advS].n+' · '+OCC2[advO].n:classifyLook(items),occKey:occ&&occ.includes('·')?advO:''});
- runLook(0);document.getElementById('looks').scrollIntoView({behavior:'smooth',block:'center'});
+ const hair=hairOver!==undefined?hairOver:(hmode==='actual'?'':$('lookhair').value);
+ looks.unshift({title:(outfit.conjunto?'Conjunto de la foto':occ?'Look '+occ.toLowerCase():'Look '+(looks.length+1))+(hairOver?' · '+hairOver:''),spec:{items,hair,color:$('color').value,body:body},tipo:occ&&occ.includes('·')?STY[advS].n+' · '+OCC2[advO].n:classifyLook(items),occKey:occ&&occ.includes('·')?advO:''});
+ const L=looks[0];if(!noRun){runLook(0);document.getElementById('looks').scrollIntoView({behavior:'smooth',block:'center'})}
+ return L;
+}
+async function makeMulti(){
+ const tried=CUTS.filter(c=>hasHairImg(c.n)).sort((a,b)=>favs.has(b.n)-favs.has(a.n)).map(c=>c.n);
+ const list=[...new Set(tried.concat(CUTS.filter(c=>favs.has(c.n)).map(c=>c.n),top5.map(c=>c.n)))].slice(0,3);
+ if(!list.length){$('lookerr').textContent='Haz primero el análisis facial en Peinado (o elige «Otro peinado») para saber qué peinados probar.';return}
+ const ls=list.map(h=>makeLook(h,true)).filter(Boolean);if(!ls.length)return;
+ renderLooks();document.getElementById('looks').scrollIntoView({behavior:'smooth',block:'center'});
+ for(const L of ls){const i=looks.indexOf(L);if(i>=0)await runLook(i)}
 }
 async function runLook(i){
  const L=looks[i];L.busy=true;L.err='';L.url='';renderLooks();renderView();

@@ -337,7 +337,7 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
         <label class="f">Enlace del producto<input class="inp" id="lurl" type="url" inputmode="url" autocomplete="off" placeholder="Pega aquí el enlace de la prenda"></label>
       </div>
       <div class="paste" id="pastebox" contenteditable="true" role="textbox" aria-label="Pega aquí la foto de la prenda">O mantén pulsado aquí y elige <b>Pegar</b> para poner la foto que hayas copiado en la tienda.</div>
-      <label class="chk"><input type="checkbox" id="autolook" checked> Crear el look automáticamente al añadir la prenda</label>
+      <label class="chk"><input type="checkbox" id="autolook"> Crear el look automáticamente al añadir la prenda</label>
       <div class="btns" style="margin-top:12px"><button type="button" class="pri" id="ladd">Añadir al look</button></div>
       <p class="err" id="lmsg" aria-live="polite"></p>
     </div>
@@ -502,11 +502,11 @@ const MAINT=['mínimo','normal','alto'];
 const COLOR_N={natural:'su color',castano:'castaño',rubio:'rubio miel',platino:'platino',cobrizo:'cobrizo',negro:'negro',mechas:'mechas'};
 const mir=$('mir');
 let img=null,pts=[],drag=-1,favs=new Set(),isDemo=false,autoMsg='',last=null,top5=[];
-let mode='auto',gen={},running=false,stopMsg='',view=null,catG='m',catL='';
+let mode='manual',gen={},running=false,stopMsg='',view=null,catG='m',catL='';
 const store=(k,v)=>{try{v===undefined?0:localStorage.setItem(k,v);return localStorage.getItem(k)}catch(_){return null}};
 $('code').value=store('salonCode')||'';
 $('code').addEventListener('change',()=>store('salonCode',$('code').value.trim()));
-if(store('modo')==='manual')mode='manual';
+if(store('modo')==='auto')mode='auto';
 
 function hairIcon(k){
  const head='<path d="M23 54c0 4-3 6-9 9M41 54c0 4 3 6 9 9" fill="none" stroke="var(--mute)" stroke-width="1" stroke-linecap="round"/><path d="M32 18c8 0 13 7 13 16 0 9-6 17-13 19-7-2-13-10-13-19 0-9 5-16 13-16z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.1"/><path d="M27 36q2 1 4 0M33 36q2 1 4 0M30 45q2 1 4 0" fill="none" stroke="var(--ink)" stroke-width=".9" stroke-linecap="round" opacity=".7"/>';

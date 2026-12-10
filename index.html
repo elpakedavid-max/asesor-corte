@@ -239,6 +239,14 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
 .iacard .ph{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--panel);display:block;width:100%;padding:0;border:0}
 .iacard .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .iacard p{font-size:13px;color:var(--mute);margin:8px 0}
+.guide{font-size:13px;margin:0 0 12px;background:var(--panel);border-radius:12px;padding:8px 12px}.guide summary{cursor:pointer;font-weight:600}.guide ol{margin:8px 0 2px;padding-left:20px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shot .rph{aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--panel);display:grid;place-items:center;color:var(--mute);font-size:11px;text-align:center;border:1px dashed var(--line);position:relative}
+.shot .rph img{width:100%;height:100%;object-fit:cover}
+.shot .rph svg{width:46%;opacity:.55}
+.shot b{display:block;font-size:12px;margin:5px 0 4px}
+.shot .btns{gap:4px}.shot .btn,.shot button{min-height:32px;padding:4px 9px;font-size:12px}
+.linkb{background:none;border:0;padding:0;min-height:0;color:var(--acc);text-decoration:underline;font:inherit;font-weight:600;cursor:pointer}
 .refs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
 .refs figure{margin:0}
 .refs .rph{aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--panel);display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center;padding:0;border:1px dashed var(--line)}
@@ -447,13 +455,18 @@ footer.foot{padding:40px 0 48px;color:var(--mute);font-size:13px}
         <label class="f" style="margin-top:10px">Descríbelo como quieras<textarea class="inp iatxt" id="iatxt" rows="3" placeholder="Ej.: en una terraza de Puerto Banús al atardecer, con yates y luz dorada"></textarea></label>
         <div class="btns" style="margin-top:10px"><button type="button" class="pri" id="iago">Crear con IA</button></div></div>
         <div id="iaangwrap" hidden>
-          <p class="note" style="margin:0 0 10px">La IA dibuja a la misma persona, con el mismo peinado y la misma ropa, vista desde otros ángulos. Con todas las vistas puedes girarla como en una vista 360°. Mejor con una foto de cuerpo entero.</p>
-          <div class="refs">
-            <figure><div class="rph" id="reffront"></div><figcaption><b>De frente</b><span>La foto elegida (look, corte…)</span></figcaption></figure>
-            <figure><div class="rph" id="refside"></div><figcaption><b>De perfil</b><span>Foto real del cliente de lado. Opcional, pero sale mucho más exacto.</span></figcaption>
-              <div class="btns"><label class="btn sec">Elegir de la fototeca<input type="file" accept="image/*" id="refup"></label><label class="btn sec">Hacer foto<input type="file" accept="image/*" capture="environment" id="refcam"></label><button type="button" class="sec" id="refx" hidden>Quitar</button></div></figure>
-          </div>
-          <div class="btns"><button type="button" class="pri" data-iaspin="360">Vista 360° (5 ángulos nuevos)</button><button type="button" class="sec" data-iaspin="perf">Solo perfiles y espalda (3)</button></div>
+          <p class="note" style="margin:0 0 8px"><b>Para un 360° fiel hacen falta fotos reales del cliente desde cada lado.</b> La IA solo le pone encima el look, el corte o el fondo. La cara, la barba y el pelo de cada lado salen de sus fotos, no se los inventa.</p>
+          <details class="guide"><summary>Cómo hacer las fotos (1 minuto)</summary><ol>
+            <li>Fondo liso y buena luz, sin contraluz.</li>
+            <li>Tú no te mueves: misma distancia y la cámara a la altura del pecho.</li>
+            <li>El mismo encuadre en todas (cuerpo entero, o de cintura para arriba).</li>
+            <li>El cliente gira sobre sí mismo: de frente, ¾, perfil, espalda, el otro perfil y el otro ¾.</li>
+            <li>Cara relajada y pelo sin tocar entre foto y foto.</li></ol></details>
+          <div class="shots" id="shots"></div>
+          <label class="f" style="margin-top:12px">Qué ponerle en cada foto<select class="inp" id="spinapply"></select></label>
+          <textarea class="inp iatxt" id="spinfondo" rows="2" placeholder="Describe el fondo. Ej.: estudio de fotos blanco" hidden style="margin-top:8px"></textarea>
+          <div class="btns" style="margin-top:10px"><button type="button" class="pri" id="spingo">Crear el 360° con sus fotos</button></div>
+          <p class="note" style="margin:10px 0 0">¿No tienes fotos de los lados? <button type="button" class="linkb" data-iaspin="360">Que la IA invente los ángulos</button>. Sale mucho menos fiel: cambia la cara, la barba y el peinado.</p>
         </div>
         <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="lockchk" checked> Cara idéntica: conservar la cara real del cliente en todo lo que cree la IA</label>
         <p class="err" id="iaerr" role="alert"></p>
@@ -1126,7 +1139,7 @@ function renderLookView(){
 function showTab(t){tab=t;['pelo','moda','ia','clientes'].forEach(x=>{$('tab-'+x).hidden=t!==x});$('modeseg').hidden=t!=='pelo';document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab===t));try{history.replaceState(null,'','#'+(t==='pelo'?'peinado':t))}catch(_){};if(t==='moda')renderModa();if(t==='clientes')loadClients();if(t==='ia')renderIA();window.scrollTo({top:0})}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 $('sex').addEventListener('change',()=>{renderHairSel();renderGar()});
-function resetModa(){body=null;outfit={};looks=[];iaOut=[];iaUps=[];iaSel=null;iaRef=null;spin=null;if(typeof stopSpin==='function')stopSpin();occ='';advTouched=false;$('lookerr').textContent='';renderModa()}
+function resetModa(){body=null;outfit={};looks=[];iaOut=[];iaUps=[];iaSel=null;iaRef=null;shots={};spin=null;if(typeof stopSpin==='function')stopSpin();occ='';advTouched=false;$('lookerr').textContent='';renderModa()}
 
 /* ---------- tiendas ---------- */
 const SHOPS=[['Zara','https://www.zara.com/es/','Tendencia'],['Mango','https://shop.mango.com/es','Tendencia'],['Massimo Dutti','https://www.massimodutti.com/es/','Clásico elegante'],['COS','https://www.cos.com/es-es','Minimalista'],['Arket','https://www.arket.com/es-es','Básicos de calidad'],['& Other Stories','https://www.stories.com/es-es','Femenino'],['El Corte Inglés','https://www.elcorteingles.es/moda/','Grandes almacenes'],['Sfera','https://www.sfera.es','Asequible'],['Uniqlo','https://www.uniqlo.com/es/es/','Básicos'],['Bimba y Lola','https://www.bimbaylola.com','Bolsos y accesorios'],['Purificación García','https://www.purificaciongarcia.com','Firma española'],['Adolfo Domínguez','https://www.adolfodominguez.com','Firma española'],['Scalpers','https://scalperscompany.com','Hombre y mujer'],['El Ganso','https://www.elganso.com','Casual elegante'],['Ralph Lauren','https://www.ralphlauren.es','Clásico'],['Zalando','https://www.zalando.es','Multimarca'],['Farfetch','https://www.farfetch.com/es/','Lujo'],['Mytheresa','https://www.mytheresa.com/es/es/','Lujo'],['Net-a-Porter','https://www.net-a-porter.com/es-es/','Lujo']];
@@ -1213,7 +1226,7 @@ function sessionPics(){
  (fl.length?fl:ls).forEach(l=>out.push({url:l.url,titulo:l.title+(l.spec.hair?' · '+l.spec.hair:''),tipo:'look',look:{title:l.title,tipo:l.tipo||classifyLook(l.spec.items),occKey:l.occKey||'',hair:l.spec.hair||'',color:l.spec.color||'natural',items:l.spec.items.map(x=>({slot:x.slot,n:x.n,d:x.d||'',src:x.src||'',det:x.det?{...x.det,prendas:(x.det.prendas||[]).map(({thumb,...q})=>q)}:undefined}))}}));
  const io=iaOut.filter(x=>x.url),fi=io.filter(x=>x.fav);
  (fi.length?fi:io).slice(0,4).forEach(x=>out.push({url:x.url,titulo:'Estudio IA · '+x.texto.slice(0,60),tipo:'ia'}));
- if(spin&&spin.fav)spin.frames.slice(1).filter(f=>f.url).forEach(f=>out.push({url:f.url,titulo:'Vista '+ANGS[f.ang].toLowerCase(),tipo:'ia'}));
+ if(spin&&spin.fav)spin.frames.filter(f=>f.url&&(spin.kind==='real'?!!spin.apply:f.ang!=='frente')).forEach(f=>out.push({url:f.url,titulo:'Vista '+ANGS[f.ang].toLowerCase(),tipo:'ia'}));
  return out.filter(p=>!savedUrls.has(p.url)).slice(0,10);
 }
 function sessionData(pics){
@@ -1664,7 +1677,7 @@ function renderSpin(){
  const F=spin.frames,ok=F.filter(f=>f.url).length,busy=F.some(f=>f.busy);
  if(spinIx>=F.length)spinIx=0;
  const cur=F[spinIx];
- box.innerHTML='<section class="spin" aria-label="Vista 360"><h3 class="iah">'+(spin.kind==='360'?'Vista 360°':'Perfiles y espalda')+(busy?' · creando '+(ok)+' de '+F.length+'…':'')+'</h3>'+
+ box.innerHTML='<section class="spin" aria-label="Vista 360"><h3 class="iah">'+(spin.kind==='real'?'Vista 360° con sus fotos':spin.kind==='360'?'Vista 360° (inventada por la IA)':'Perfiles y espalda (inventados por la IA)')+(busy?' · creando '+(ok)+' de '+F.length+'…':'')+'</h3>'+
   '<div class="stage" id="spinstage">'+(cur.url?'<img src="'+esc(cur.url)+'" alt="'+esc(ANGS[cur.ang])+'">':'<div class="shim">'+(cur.busy?'Creando '+esc(ANGS[cur.ang].toLowerCase())+'…':esc(cur.err||'Pendiente'))+'</div>')+'<span class="lab">'+esc(ANGS[cur.ang])+'</span></div>'+
   '<input type="range" id="spinr" min="0" max="'+(F.length-1)+'" step="1" value="'+spinIx+'" aria-label="Girar">'+
   '<div class="thumbs">'+F.map((f,i)=>'<button type="button" data-spini="'+i+'" aria-pressed="'+(i===spinIx)+'" aria-label="'+esc(ANGS[f.ang])+'">'+(f.url?'<img src="'+esc(f.url)+'" alt="">':'<div class="shim">'+(f.busy?'…':'!')+'</div>')+'</button>').join('')+'</div>'+
@@ -1679,6 +1692,7 @@ function renderSpin(){
 function spinStep(d){const F=spinFrames();if(!F.length)return;let i=spinIx;for(let k=0;k<F.length;k++){i=(i+d+F.length)%F.length;if(F[i].url)break}spinIx=i;renderSpin()}
 function stopSpin(){if(spinTimer){clearInterval(spinTimer);spinTimer=null}}
 async function spinRun(f){
+ if(spin.kind==='real')return realRun(f);
  f.busy=true;f.err='';renderSpin();
  try{
   if(!$('code').value.trim())throw new Error('Falta el código del salón.');
@@ -1696,7 +1710,7 @@ async function spinGo(kind){
  if(!$('code').value.trim()){$('iaerr').textContent='Falta el código del salón: escríbelo arriba.';return}
  $('iaerr').textContent='';stopSpin();
  const angs=kind==='360'?['tq_der','perfil_der','espalda','perfil_izq','tq_izq']:['perfil_der','espalda','perfil_izq'];
- spin={kind,src:iaSel.url,ref:iaRef,fav:false,frames:[{ang:'frente',url:iaSel.url}].concat(angs.map(a=>({ang:a,busy:true})))};spinIx=0;renderSpin();
+ spin={kind,src:iaSel.url,ref:shots.perfil_izq||shots.perfil_der||null,fav:false,frames:[{ang:'frente',url:iaSel.url}].concat(angs.map(a=>({ang:a,busy:true})))};spinIx=0;renderSpin();
  $('iaspinbox').scrollIntoView({behavior:'smooth',block:'start'});
  for(const f of spin.frames.slice(1))await spinRun(f); // de uno en uno, para no agotar el cupo
 }
@@ -1710,16 +1724,61 @@ $('tab-ia').addEventListener('click',async e=>{
  if(b.dataset.spinre){for(const f of spin.frames.filter(f=>f.err))await spinRun(f);return}
 });
 
-let iaRef=null; // foto real de perfil del cliente
+let iaRef=null;
+const SHOT_ORDER=['frente','tq_der','perfil_der','espalda','perfil_izq','tq_izq'];
+const SHOT_N={frente:'De frente',tq_der:'¾ hacia su derecha',perfil_der:'Perfil (mira a su derecha)',espalda:'De espaldas',perfil_izq:'Perfil (mira a su izquierda)',tq_izq:'¾ hacia su izquierda'};
+const SHOT_ROT={frente:0,tq_der:-45,perfil_der:-90,espalda:180,perfil_izq:90,tq_izq:45};
+let shots={};
+function shotIcon(a){return'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="2"/><g transform="rotate('+SHOT_ROT[a]+' 20 20)"><path d="M20 5 l-4 7 h8z" fill="currentColor"/></g></svg>'}
 function renderRefs(){
- if(!$('reffront'))return;
- $('reffront').innerHTML=iaSel?'<img src="'+esc(iaSel.url)+'" alt="Foto de frente">':'Elige una foto arriba';
- $('refside').innerHTML=iaRef?'<img src="'+esc(iaRef)+'" alt="Foto de perfil">':'Sin foto de perfil';
- $('refx').hidden=!iaRef;
+ if(!$('shots'))return;
+ $('shots').innerHTML=SHOT_ORDER.map(a=>'<div class="shot"><div class="rph">'+(shots[a]?'<img src="'+esc(shots[a])+'" alt="'+esc(SHOT_N[a])+'">':shotIcon(a))+'</div><b>'+esc(SHOT_N[a])+'</b><div class="btns"><label class="btn sec">Cámara<input type="file" accept="image/*" capture="environment" data-shot="'+a+'"></label><label class="btn sec">Fotos<input type="file" accept="image/*" data-shot="'+a+'"></label>'+(shots[a]?'<button type="button" class="sec" data-shotx="'+a+'" aria-label="Quitar">✕</button>':'')+'</div></div>').join('');
+ const opts=[['','Nada: solo ver sus fotos en 360°']];
+ looks.forEach((L,i)=>{if(L.url&&L.spec&&L.spec.items&&L.spec.items.length)opts.push(['look:'+i,'El look: '+L.title])});
+ Object.entries(gen).forEach(([k,v])=>{if(v&&v.url)opts.push(['cut:'+k,'El corte: '+k.split('|')[0]+(k.split('|')[1]!=='natural'?' ('+(COLOR_N[k.split('|')[1]]||'')+')':'')])});
+ opts.push(['fondo','Un fondo nuevo (lo describes abajo)']);
+ const sel=$('spinapply'),prev=sel.value;
+ let def=prev&&opts.some(o=>o[0]===prev)?prev:'';
+ if(!prev&&iaSel){const li=looks.findIndex(L=>L.url===iaSel.url),gk=Object.keys(gen).find(k=>gen[k]&&gen[k].url===iaSel.url);def=li>=0&&opts.some(o=>o[0]==='look:'+li)?'look:'+li:gk?'cut:'+gk:(opts[1]||opts[0])[0]}
+ sel.innerHTML=opts.map(([v,n])=>'<option value="'+esc(v)+'">'+esc(n)+'</option>').join('');sel.value=def;
+ $('spinfondo').hidden=sel.value!=='fondo';
+ const n=SHOT_ORDER.filter(a=>shots[a]).length;$('spingo').textContent=n>=2?'Crear el 360° con sus '+n+' fotos':'Crear el 360° con sus fotos';
 }
-async function setRef(e){const f=e.target.files&&e.target.files[0];if(!f)return;try{const r=await shrink(f,1024);iaRef=r.url;$('iaerr').textContent=''}catch(_){$('iaerr').textContent='No se pudo leer esa foto. Prueba con otra o hazla con la cámara.'}e.target.value='';renderRefs()}
-$('refup').addEventListener('change',setRef);$('refcam').addEventListener('change',setRef);
-$('refx').addEventListener('click',()=>{iaRef=null;renderRefs()});
+$('shots').addEventListener('change',async e=>{const a=e.target.dataset&&e.target.dataset.shot;const f=e.target.files&&e.target.files[0];if(!a||!f)return;try{shots[a]=(await shrink(f,1024)).url;$('iaerr').textContent=''}catch(_){$('iaerr').textContent='No se pudo leer esa foto.'}e.target.value='';renderRefs()});
+$('shots').addEventListener('click',e=>{const b=e.target.closest('[data-shotx]');if(b){delete shots[b.dataset.shotx];renderRefs()}});
+$('spinapply').addEventListener('change',()=>{$('spinfondo').hidden=$('spinapply').value!=='fondo'});
+$('spingo').addEventListener('click',()=>realGo());
+async function dimsOf(u){return new Promise(r=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height));r([Math.round(im.width*k/16)*16,Math.round(im.height*k/16)*16])};im.onerror=()=>r([768,960]);im.src=u})}
+async function realRun(f){
+ f.busy=true;f.err='';renderSpin();
+ try{
+  const ap=spin.apply,real=f.real;
+  if(!ap){f.url=real}else{
+   if(!$('code').value.trim())throw new Error('Falta el código del salón.');
+   const [w,h]=await dimsOf(real);let body={image:real,w,h};
+   if(ap.startsWith('look:')){const L=looks[+ap.slice(5)];if(!L)throw new Error('Ese look ya no está.');
+    const c=L.spec.hair&&CUTS.find(x=>x.n===L.spec.hair),hg=L.spec.hair?hairImg(L.spec.hair,L.spec.color):'';
+    Object.assign(body,{tipo:'outfit',prendas:L.spec.items.map(x=>({slot:x.slot,n:x.n,d:x.d,img:x.img})),color:L.spec.color||'natural'});
+    if(hg)body.peinado_img=/^data:/.test(hg)?hg:await shrinkData(hg,1000);else if(c){body.corte=c.n;body.descripcion=c.d}else body.base_peinado=true;
+   }else if(ap.startsWith('cut:')){const k=ap.slice(4),n=k.split('|')[0],c=CUTS.find(x=>x.n===n);if(!c)throw new Error('Corte no encontrado.');Object.assign(body,{corte:c.n,descripcion:c.d,color:k.split('|')[1]||'natural'})}
+   else if(ap==='fondo'){Object.assign(body,{tipo:'editar',modo:'fondo',texto:spin.fondo})}
+   const r=await api(body);if(!r.image)throw new Error('La IA no devolvió imagen.');
+   f.url=await faceLock(real,r.image);
+  }
+ }catch(e){f.err=e.message||'No se pudo crear.'}
+ f.busy=false;renderSpin();
+}
+async function realGo(){
+ const have=SHOT_ORDER.filter(a=>shots[a]);
+ if(have.length<2){$('iaerr').textContent='Añade al menos 2 fotos reales (mejor las 6) para crear el 360°.';return}
+ const ap=$('spinapply').value,fondo=$('spinfondo').value.trim();
+ if(ap==='fondo'&&!fondo){$('iaerr').textContent='Describe el fondo que quieres.';return}
+ if(ap&&!$('code').value.trim()){$('iaerr').textContent='Falta el código del salón: escríbelo arriba.';return}
+ $('iaerr').textContent='';stopSpin();
+ spin={kind:'real',apply:ap,fondo,fav:false,frames:have.map(a=>({ang:a,real:shots[a],busy:!!ap,url:ap?'':shots[a]}))};spinIx=0;renderSpin();
+ $('iaspinbox').scrollIntoView({behavior:'smooth',block:'start'});
+ if(ap)for(const f of spin.frames)await realRun(f);
+}
 
 window.__faceTest={faceLock,imgEl,OVAL,setFL:f=>{flP=Promise.resolve(f)}};
 $('lockchk').checked=lockOn();

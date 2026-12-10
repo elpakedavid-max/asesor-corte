@@ -869,7 +869,7 @@ $('tab-moda').addEventListener('click',e=>{
  if(b.dataset.lfav!==undefined){const L=looks[+b.dataset.lfav];L.fav=!L.fav;renderLooks();return}
  if(b.dataset.lre!==undefined){runLook(+b.dataset.lre);return}
  if(b.id==='mklook')makeLook();
- if(b.id==='mkmulti')makeMulti();
+ if(b.id==='mkmulti'){if(b.dataset.sure){delete b.dataset.sure;b.textContent='Probar con 3 peinados';makeMulti()}else{b.dataset.sure='1';b.textContent='¿Crear 3 looks? Pulsa otra vez';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Probar con 3 peinados'}},5000)}}
  if(b.dataset.hmode){hmode=b.dataset.hmode;renderHairSel()}
 });
 function lookWhy(){

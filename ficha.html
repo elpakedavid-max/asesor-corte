@@ -57,6 +57,7 @@ figure img{cursor:zoom-in}
 .lbbar button.p{background:#f2ede9;color:#161313}
 .lbw{flex:1;display:grid;place-items:center;padding:0 12px 16px;min-height:0}
 .lbw img{max-width:100%;max-height:calc(100dvh - 90px);border-radius:12px;object-fit:contain}
+.buyl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.buyl a{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-decoration:none;color:var(--ink)}
 footer{color:var(--mute);font-size:13px;padding:30px 0 50px}
 .msg{padding:80px 0;text-align:center;color:var(--mute)}
 </style>
@@ -74,6 +75,12 @@ const API='https://jqxpxlraxlthxhzwirxg.supabase.co/functions/v1/probar-corte';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SLOT={arriba:'Arriba',abajo:'Abajo',vestido:'Vestido o conjunto',abrigo:'Chaqueta o abrigo',calzado:'Calzado',accesorio:'Accesorio'};
 const app=document.getElementById('app');
+function buyLinks(x,sexo){
+ if(/de la foto|Prenda de/.test(x.n||''))return'';
+ const g=sexo==='h'?'hombre':'mujer',q=encodeURIComponent(x.n+' '+g),gs=d=>'https://www.google.com/search?q='+q+'+site%3A'+d;
+ const L=[['€€€€ Lujo','https://www.farfetch.com/es/shopping/'+(sexo==='h'?'men':'women')+'/search/items.aspx?q='+q],['€€€ Premium',gs('massimodutti.com')],['€€ Zara','https://www.zara.com/es/es/search?searchTerm='+q],['€ H&M','https://www2.hm.com/es_es/search-results.html?q='+q],['♻ Vinted','https://www.vinted.es/catalog?search_text='+q]];
+ return'<div class="buyl">'+L.map(([n,u])=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(n)+'</a>').join('')+'</div>';
+}
 const token=(location.hash||'').replace(/^#/,'');
 async function load(){
  if(!/^[0-9a-f-]{36}$/.test(token)){app.innerHTML='<p class="msg">Este enlace no es válido. Pide a tu salón que te lo vuelva a enviar.</p>';return}
@@ -89,7 +96,7 @@ async function load(){
    (pics.length?'<div class="gal">'+pics.map(p=>'<figure><img src="'+esc(p.u)+'" alt="'+esc(p.m.titulo||'')+'" loading="lazy" data-lb="'+esc(p.u)+'" data-lbt="'+esc(p.m.titulo||'')+'"><figcaption>'+esc(p.m.titulo||'')+'<span>'+(p.m.tipo==='original'||p.m.tipo==='cuerpo'?'Tu foto':p.m.tipo==='look'?'Look':'Corte')+'</span></figcaption></figure>').join('')+'</div>':'')+
    ((d.favoritos||[]).length?'<section><h2>Los cortes que te gustaron</h2><ul>'+items(d.favoritos)+'</ul></section>':'')+
    ((d.recomendados||[]).length?'<section><h2>Recomendados para tu rostro</h2><ul>'+items(d.recomendados)+'</ul></section>':'')+
-   ((d.looks||[]).length?'<section><h2>Tus looks</h2>'+d.looks.map(l=>'<div class="look">'+(l.tipo?'<span class="tipo">'+esc(l.tipo)+'</span>':'')+'<h3>'+esc(l.title)+'</h3>'+(l.hair?'<p style="margin:0 0 6px;color:var(--mute);font-size:14px">Peinado: '+esc(l.hair)+'</p>':'')+'<ul>'+l.items.map(x=>'<li><b>'+esc(x.n)+'</b><span>'+esc(SLOT[x.slot]||'')+'</span>'+(/^https:\/\//.test(x.src||'')?' · <a href="'+esc(x.src)+'" target="_blank" rel="noopener">Ver en la tienda</a>':'')+'</li>').join('')+'</ul></div>').join('')+'</section>':'');
+   ((d.looks||[]).length?'<section><h2>Tus looks</h2>'+d.looks.map(l=>'<div class="look">'+(l.tipo?'<span class="tipo">'+esc(l.tipo)+'</span>':'')+'<h3>'+esc(l.title)+'</h3>'+(l.hair?'<p style="margin:0 0 6px;color:var(--mute);font-size:14px">Peinado: '+esc(l.hair)+'</p>':'')+'<ul>'+l.items.map(x=>'<li><b>'+esc(x.n)+'</b><span>'+esc(SLOT[x.slot]||'')+'</span>'+(/^https:\/\//.test(x.src||'')?' · <a href="'+esc(x.src)+'" target="_blank" rel="noopener">Ver en la tienda</a>':'')+buyLinks(x,d.sexo)+'</li>').join('')+'</ul></div>').join('')+'</section>':'');
  }catch(e){app.innerHTML='<p class="msg">'+esc(e.message||'No se pudo cargar la ficha.')+'</p>'}
 }
 load();
